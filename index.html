@@ -397,44 +397,75 @@ $('#vol').oninput=e=>{vol=+e.target.value;if(master&&!muted)master.gain.value=vo
 
 
 /* ---------- depth column + dive ---------- */
-function drawColumn(box,t,target,done,kind){const W=box.clientWidth||400,H=box.clientHeight||600;const top=Math.max(44,H*.08),zh=(H-top-8)/6,mx=Math.min(W*.66,W-46);
- const zc=['#1d7fa8','#155f86','#0f4466','#0a2d48','#061a2c','#030a14'];
- let snow='';let sd=7;for(let i=0;i<46;i++){sd=sd*16807%2147483647;const x=sd%W;sd=sd*16807%2147483647;const y=top+(sd%Math.round(H-top));snow+=`<circle cx="${x}" cy="${y}" r="${1+(i%3)*.6}" fill="#cfe9f2" opacity="${.08+(i%4)*.05}"/>`}
- box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="Depth meter">
- <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9cc4"/><stop offset="1" stop-color="#1d7fa8"/></linearGradient></defs>
- <rect width="${W}" height="${top}" fill="url(#sky)"/>
- ${zc.map((c,i)=>`<rect y="${top+i*zh}" width="${W}" height="${zh+1}" fill="${c}"/>`).join('')}
- <g opacity=".12">${[0,1,2].map(i=>`<polygon points="${W*(.15+i*.3)},${top} ${W*(.25+i*.3)},${top} ${W*(.05+i*.35)},${H} ${W*(-.1+i*.35)},${H}" fill="#bfefff"/>`).join('')}</g>
- ${snow}
- <path d="M0 ${top} q ${W/8} -8 ${W/4} 0 t ${W/4} 0 t ${W/4} 0 t ${W/4} 0" fill="none" stroke="#bfefff" stroke-width="3" opacity=".6"/>
- <text x="12" y="${top-14}" fill="#e8fbff">Surface · 0 ft</text>
- ${TIERS.map((T,i)=>`<g id="z${i}"><line x1="0" x2="${W}" y1="${top+(i+1)*zh}" y2="${top+(i+1)*zh}" stroke="${T.c}" stroke-opacity=".35" stroke-dasharray="6 6"/><text x="12" y="${top+i*zh+24}" fill="${T.c}">${T.n}</text><text x="12" y="${top+i*zh+42}" fill="${T.c}" opacity=".7">${T.p} pts</text></g>`).join('')}
- <g id="bub"></g>
- <g id="mk" transform="translate(${mx},${top-6})"><circle r="26" fill="${t.c}" stroke="#02060c" stroke-width="4"/><g transform="rotate(-35)"><rect x="-12" y="-14" width="24" height="11" rx="3" fill="#f6ead0" stroke="#02060c" stroke-width="2"/><rect x="-2.5" y="-4" width="5" height="18" rx="2" fill="#f6ead0" stroke="#02060c" stroke-width="2"/></g></g>
- <text id="dep" x="${W-12}" y="${top-14}" text-anchor="end" fill="#e8fbff">0 ft</text></svg>`;
- const mk=box.querySelector('#mk'),bub=box.querySelector('#bub'),dep=box.querySelector('#dep');
- const B=i=>top+(i+1)*zh,STOP=i=>top+i*zh+zh*.55;
- let y=top-6;const put=v=>{y=v;mk.setAttribute('transform',`translate(${mx},${v})`);const f=Math.max(0,(v-top)/(H-top));dep.textContent=Math.round(f*1000)+' ft'};
- const bubbles=[];const spawn=()=>{if(RM)return;const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',2+Math.random()*3);c.setAttribute('fill','none');c.setAttribute('stroke','#cfe9f2');c.setAttribute('stroke-opacity','.6');bub.appendChild(c);bubbles.push({c,x:mx+(Math.random()*24-12),y:y-20,v:.6+Math.random(),a:1})};
- const stepB=()=>{for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=b.v*2;b.a-=.015;b.c.setAttribute('cx',b.x+Math.sin(b.y/12)*3);b.c.setAttribute('cy',b.y);b.c.setAttribute('stroke-opacity',Math.max(0,b.a*.6));if(b.a<=0){b.c.remove();bubbles.splice(i,1)}}};
- const flash=i=>{const z=box.querySelector('#z'+i+' line');if(!z)return;z.setAttribute('stroke-opacity','1');z.setAttribute('stroke-width','4');later(()=>{z.setAttribute('stroke-opacity','.35');z.setAttribute('stroke-width','1')},380)};
- // non-tier answers: a short sink that doesn't reach Headline
- const segs=[];const inOut=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,out=x=>1-(1-x)**3,sine=x=>-(Math.cos(Math.PI*x)-1)/2,back=x=>1+2.2*(x-1)**3+1.2*(x-1)**2;
- if(target<0){segs.push({to:top+zh*(kind==='partial'?.35:kind==='effort'||kind==='wrong'?.18:.04),d:900,e:out})}
- else{for(let i=0;i<target;i++)segs.push({to:B(i)+3,d:430+i*190,e:inOut,cross:i});segs.push({to:STOP(target),d:520,e:out});
-  if(target<5){segs.push({to:B(target)-14,d:780,e:sine,tease:1});segs.push({hold:320});segs.push({to:STOP(target),d:300,e:back})}}
- if(RM){put(segs.filter(s=>s.to).pop().to);done();return}
- let si=-1,s0=0,from=y,skip=false;
- const skipNow=()=>{skip=true};primary=skipNow;
- SFX.whoosh();rumble(true,0);
- const tick=now=>{stepB();if(Math.random()<.35)spawn();
-  if(skip){const last=segs.filter(s=>s.to).pop();put(last.to);for(let k=si+1;k<segs.length;k++)if(segs[k].cross!=null){flash(segs[k].cross)}done();return}
-  if(si<0||now-s0>=(segs[si].d||segs[si].hold)){if(si>=0&&segs[si].cross!=null){SFX.cross(segs[si].cross);flash(segs[si].cross);rumble(true,(segs[si].cross+1)/6)}
-   si++;if(si>=segs.length){rumble(false);done();raf=requestAnimationFrame(function fade(){stepB();if(bubbles.length)raf=requestAnimationFrame(fade)});return}s0=now;from=y}
-  const sg=segs[si];if(sg.to!=null){const k=Math.min(1,(now-s0)/sg.d);put(from+(sg.to-from)*sg.e(k));if(sg.tease)rumble(true,.4+k*.6)}
-  raf=requestAnimationFrame(tick)};
- later(()=>{raf=requestAnimationFrame(tick)},420)}
-
+function drawColumn(box,t,target,done,kind){cancelAnimationFrame(raf);
+ const W=box.clientWidth||400,H=box.clientHeight||600,ZH=Math.max(220,H*.8),mx=W*.56,SKY=H*.38;
+ const NS='http://www.w3.org/2000/svg';
+ const zc=[['#1f8fb8','#16729a'],['#16729a','#0f557a'],['#0f557a','#0a3a5a'],['#0a3a5a','#06233c'],['#06233c','#031322'],['#031322','#010509']];
+ let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ const deep=6*ZH;let snowA='',snowB='',krill='';
+ for(let i=0;i<160;i++){snowA+=`<circle cx="${rnd()*W}" cy="${rnd()*deep}" r="${.8+rnd()*1.8}" fill="#d8f3ff" opacity="${.12+rnd()*.3}"/>`}
+ for(let i=0;i<90;i++){snowB+=`<circle cx="${rnd()*W}" cy="${rnd()*deep*.6}" r="${.6+rnd()}" fill="#d8f3ff" opacity="${.08+rnd()*.15}"/>`}
+ for(let z=0;z<6;z++)for(let k=0;k<4+z;k++){const x=rnd()*W,y=z*ZH+rnd()*ZH,s=.6+rnd()*.8,f=z>3?'#ff9fb8':'#bfefff';krill+=`<g transform="translate(${x} ${y}) scale(${s})" opacity="${.18+rnd()*.25}"><path d="M0 0 q8 -5 16 0 q-8 5 -16 0 Z M16 0 l6 -4 v8 Z" fill="${f}"/></g>`}
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="Depth meter" id="dsv">
+ <defs>${zc.map((c,i)=>`<linearGradient id="zg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')}
+ <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3b57"/><stop offset="1" stop-color="#2fa4cc"/></linearGradient>
+ <radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="1"/></radialGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="${t.c}" stop-opacity=".55"/><stop offset="1" stop-color="${t.c}" stop-opacity="0"/></radialGradient></defs>
+ <g id="far">${snowB}</g>
+ <g id="world">
+  <rect y="${-SKY*2}" width="${W}" height="${SKY*2}" fill="url(#skyg)"/>
+  ${zc.map((c,i)=>`<rect y="${i*ZH}" width="${W}" height="${ZH+1}" fill="url(#zg${i})"/>`).join('')}
+  <g opacity=".1">${[0,1,2].map(i=>`<polygon points="${W*(.12+i*.32)},0 ${W*(.24+i*.32)},0 ${W*(.04+i*.36)},${ZH*1.6} ${W*(-.14+i*.36)},${ZH*1.6}" fill="#e6fbff"/>`).join('')}</g>
+  <path d="M0 0 q ${W/8} -10 ${W/4} 0 t ${W/4} 0 t ${W/4} 0 t ${W/4} 0" fill="none" stroke="#e6fbff" stroke-width="4" opacity=".7"/>
+  ${krill}${snowA}
+  ${TIERS.map((T,i)=>`<g id="zl${i}"><line x1="0" x2="${W}" y1="${(i+1)*ZH}" y2="${(i+1)*ZH}" stroke="${T.c}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="10 8"/><text x="16" y="${i*ZH+34}" fill="${T.c}" style="font:900 22px Archivo">${T.n}</text><text x="16" y="${i*ZH+56}" fill="${T.c}" opacity=".75" style="font:700 15px Archivo">${T.p} pts · ${T.p*10} ft</text></g>`).join('')}
+  <g id="lines"></g><g id="bub"></g><g id="fx"></g>
+  <g id="mk"><circle r="70" fill="url(#glow)"/><circle r="28" fill="${t.c}" stroke="#02060c" stroke-width="4"/><g id="gv" transform="rotate(-35)"><rect x="-13" y="-15" width="26" height="12" rx="3" fill="#f6ead0" stroke="#02060c" stroke-width="2.5"/><rect x="-2.8" y="-4" width="5.6" height="20" rx="2" fill="#f6ead0" stroke="#02060c" stroke-width="2.5"/></g></g>
+ </g>
+ <rect width="${W}" height="${H}" fill="url(#vig)" id="vg" opacity=".25" pointer-events="none"/>
+ <g id="hud"><rect x="${W/2-92}" y="14" width="184" height="58" rx="14" fill="#02060c" fill-opacity=".72" stroke="#ffffff" stroke-opacity=".12"/><text id="dep" x="${W/2}" y="56" text-anchor="middle" fill="#ffffff" style="font:900 34px Archivo;font-variant-numeric:tabular-nums">0 ft</text>
+ <text id="zn" x="${W/2}" y="94" text-anchor="middle" fill="#e6fbff" style="font:800 15px Archivo">Surface</text></g>
+ <g id="ban" opacity="0"><rect x="0" y="${H*.76-44}" width="${W}" height="88" fill="#02060c" fill-opacity=".55"/><text id="bant" x="${W/2}" y="${H*.76+16}" text-anchor="middle" style="font:900 46px Archivo;letter-spacing:-.02em">x</text></g>
+ </svg>`;
+ const $$=id=>box.querySelector('#'+id);const world=$$('world'),far=$$('far'),mk=$$('mk'),dep=$$('dep'),zn=$$('zn'),vg=$$('vg'),bub=$$('bub'),fx=$$('fx'),lines=$$('lines'),ban=$$('ban'),bant=$$('bant'),gv=$$('gv'),svg=$$('dsv');
+ const B=i=>(i+1)*ZH,STOP=i=>i*ZH+ZH*.5;
+ const anchors=[[-60,0],...TIERS.map((T,i)=>[STOP(i),T.p*10])];
+ const ftAt=y=>{if(y<=0)return 0;for(let k=1;k<anchors.length;k++){const [y1,f1]=anchors[k],[y0,f0]=anchors[k-1];if(y<=y1)return f0+(f1-f0)*(y-y0)/(y1-y0)}return 1000};
+ let y=-60,vy=0,cam=-SKY,shake=0,lastZone=-1,wob=0;
+ const render=now=>{cam+=((y-H*.42)-cam)*.14;const cy=Math.max(-SKY,cam);
+  const sx=shake?(Math.random()-.5)*shake:0,sy=shake?(Math.random()-.5)*shake:0;shake*=.86;if(shake<.3)shake=0;
+  world.setAttribute('transform',`translate(${sx} ${-cy+sy})`);far.setAttribute('transform',`translate(0 ${-cy*.5})`);
+  wob+=.08;mk.setAttribute('transform',`translate(${mx+Math.sin(wob)*4*Math.min(1,Math.abs(vy)/4)} ${y})`);gv.setAttribute('transform',`rotate(${-35+Math.sin(wob*1.3)*8})`);
+  const f=Math.max(0,Math.round(ftAt(y)));dep.textContent=f+' ft';vg.setAttribute('opacity',(.2+Math.min(1,Math.max(0,y)/deep)*.75).toFixed(2));
+  const z=y<0?-1:Math.min(5,Math.floor(y/ZH));if(z!==lastZone){lastZone=z;zn.textContent=z<0?'Surface':TIERS[z].n;zn.setAttribute('fill',z<0?'#e6fbff':TIERS[z].c)}
+  const sp=Math.min(1,Math.abs(vy)/14);let ls='';if(sp>.15){for(let k=0;k<6;k++){const lx=mx+(k-2.5)*14,len=30+sp*90;ls+=`<line x1="${lx}" x2="${lx}" y1="${y-40-len-(k%2)*20}" y2="${y-40-(k%2)*20}" stroke="#e6fbff" stroke-opacity="${(sp*.45).toFixed(2)}" stroke-width="2" stroke-linecap="round"/>`}}lines.innerHTML=ls;
+  if(Math.random()<.25+sp*.6)spawn();stepB()};
+ const bubbles=[];const spawn=()=>{const c=document.createElementNS(NS,'circle');c.setAttribute('r',(2+Math.random()*4).toFixed(1));c.setAttribute('fill','none');c.setAttribute('stroke','#d8f3ff');bub.appendChild(c);bubbles.push({c,x:mx+(Math.random()*30-15),y:y-26,v:1+Math.random()*1.5,a:1})};
+ const stepB=()=>{for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=b.v*2.2;b.a-=.012;b.c.setAttribute('cx',(b.x+Math.sin(b.y/14)*4).toFixed(1));b.c.setAttribute('cy',b.y.toFixed(1));b.c.setAttribute('stroke-opacity',Math.max(0,b.a*.7).toFixed(2));if(b.a<=0){b.c.remove();bubbles.splice(i,1)}}};
+ const banner=(txt,c)=>{bant.textContent=txt;bant.setAttribute('fill',c);ban.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none',offset:.15},{opacity:1,offset:.7},{opacity:0,transform:'translateX(40px)'}],{duration:900,easing:'ease-out'})};
+ const flashLine=i=>{const l=box.querySelector('#zl'+i+' line');if(!l)return;l.animate([{strokeOpacity:1,strokeWidth:8},{strokeOpacity:.45,strokeWidth:2}],{duration:600,easing:'ease-out'})};
+ const burst=(c,big)=>{const n=big?36:18;for(let k=0;k<n;k++){const a=k/n*Math.PI*2,d=(big?140:80)*(0.6+Math.random()*.6);const p=document.createElementNS(NS,'circle');p.setAttribute('r',big?5:3.5);p.setAttribute('fill',c);p.setAttribute('cx',mx);p.setAttribute('cy',y);fx.appendChild(p);p.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],{duration:900+Math.random()*300,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>p.remove()}
+  const ring=document.createElementNS(NS,'circle');ring.setAttribute('cx',mx);ring.setAttribute('cy',y);ring.setAttribute('r',30);ring.setAttribute('fill','none');ring.setAttribute('stroke',c);ring.setAttribute('stroke-width','6');fx.appendChild(ring);ring.animate([{r:30,strokeOpacity:1},{r:big?220:130,strokeOpacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>ring.remove()};
+ const inOut=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,out=x=>1-(1-x)**3,sine=x=>-(Math.cos(Math.PI*x)-1)/2,back=x=>1+2.4*(x-1)**3+1.4*(x-1)**2,inQ=x=>x*x*x;
+ const segs=[];
+ if(target<0){segs.push({to:ZH*(kind==='partial'?.3:kind==='effort'||kind==='wrong'?.16:.05),d:1100,e:out})}
+ else{segs.push({to:30,d:520,e:inQ});for(let i=0;i<target;i++)segs.push({to:B(i)+6,d:520+i*200,e:i===0?out:inOut,cross:i});
+  segs.push({to:STOP(target),d:620,e:out});
+  if(target<5){segs.push({to:B(target)-22,d:900,e:sine,tease:1});segs.push({hold:380,tease:1});segs.push({to:STOP(target),d:340,e:back})}}
+ const finish=()=>{rumble(false);lines.innerHTML='';const T=target>=0?TIERS[target]:null;if(T){banner(T.n,T.c);burst(T.c,target>=3);shake=target>=3?14:6}else{burst('#7fb1c9',false)}
+  done();const idle=()=>{render();raf=requestAnimationFrame(idle)};raf=requestAnimationFrame(idle)};
+ if(RM){y=segs.filter(s=>s.to!=null).pop().to;cam=y-H*.42;render();finish();return}
+ let si=-1,s0=0,from=y,skip=false,prevY=y;primary=()=>{skip=true};
+ render();SFX.whoosh();rumble(true,0);
+ const tick=now=>{
+  if(skip){y=segs.filter(s=>s.to!=null).pop().to;vy=0;cam=y-H*.42;render();finish();return}
+  if(si<0||now-s0>=(segs[si].d||segs[si].hold)){
+   if(si>=0&&segs[si].cross!=null){const c=segs[si].cross;SFX.cross(c);flashLine(c);banner('Past '+TIERS[c].n,TIERS[c+1].c);shake=4+c*1.5;rumble(true,(c+1)/6)}
+   si++;if(si>=segs.length){finish();return}s0=now;from=y}
+  const sg=segs[si];if(sg.to!=null){const k=Math.min(1,(now-s0)/sg.d);y=from+(sg.to-from)*sg.e(k);if(sg.tease){rumble(true,.45+k*.55);shake=Math.max(shake,1.5+k*2.5)}}
+  else if(sg.tease){shake=Math.max(shake,3);y+=Math.sin(now/40)*.6}
+  vy=y-prevY;prevY=y;render();raf=requestAnimationFrame(tick)};
+ later(()=>{raf=requestAnimationFrame(tick)},380)}
 
 /* ---------- shell ---------- */
 let primary=null,lastPrim=0,timers=[],raf=0;
