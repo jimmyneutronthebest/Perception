@@ -204,6 +204,7 @@ body.phone .snd input{width:70px}
 .plb div.me{border-color:#ffd25e;background:#2a2410}
 .plb b{color:var(--sea)}.plb em{font-style:normal;font-weight:800}
 @media(max-width:700px){.qart{grid-template-columns:1fr}.art{max-width:220px}}
+.judge{display:flex;gap:12px;justify-content:center}.judge i{width:22px;height:22px;border-radius:50%;background:var(--sea);animation:jb 1s ease-in-out infinite}.judge i:nth-child(2){animation-delay:.15s}.judge i:nth-child(3){animation-delay:.3s}@keyframes jb{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-16px);opacity:1}}
 </style></head><body>
 <div class="app">
 <header class="top">
@@ -558,11 +559,24 @@ HS.answer=()=>{const p=pById(H.sel[H.pi]);let fin=false,last=-1;
  view.innerHTML=`<div class="qhead"><div class="row" style="justify-content:space-between"><span class="qn">Prompt ${H.pi+1} of ${H.sel.length} · answer on your phone</span><span class="tnum" id="tn"></span></div><div class="qart"><div><h2 class="q">${p.q}</h2><div class="qh">${esc(p.h)}</div></div><div class="art">${ART[p.id]}</div></div></div><div class="tbar" id="tb"><i id="tf"></i></div><div class="hints" id="hn">${hintHTML(p.id,false)}</div>
  <div class="row" style="gap:24px"><div class="tnum"><span id="cnt">${Object.keys(H.ans).length}</span><span class="mu" style="font-size:.4em"> / ${Object.keys(H.pl).length} locked in</span></div><button class="btn co" id="pd">Pens down</button><button class="ghost" id="ad">+15s</button></div>
  <p class="mu">Late? Scan the code: ${esc(joinURL())}</p>`;
- const end=()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);SFX.buzz();scoreRoom();later(()=>hostGo('reveal'),600)};
+ const end=async()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);SFX.buzz();primary=null;H.ph='judging';beat();const unk=[...new Set(Object.values(H.ans).map(a=>a.v).filter(v=>match(p,v).kind==='effort'))];H.ai={};if(unk.length){view.innerHTML=`<div class="ready"><div class="judge"><i></i><i></i><i></i></div><h2 class="q">The AI judge is ruling on ${unk.length} answer${unk.length>1?'s':''}…</h2><p class="mu">Answers that aren't in the answer bank get checked against the cases.</p></div>`;H.ai=await aiJudge(p,unk)}scoreRoom();later(()=>hostGo('reveal'),400)};
  let hon=false;const lp=()=>{const rem=Math.max(0,H.end-Date.now());const s=Math.ceil(rem/1000);if(!hon&&rem<=H.secs*500){hon=true;$('#hn').innerHTML=hintHTML(p.id,true);SFX.whoosh()}$('#tf').style.transform=`scaleX(${rem/(H.secs*1000)})`;$('#tb').classList.toggle('low',rem<10000);if(s!==last){last=s;$('#tn').textContent=s;if(s<=10&&s>0)SFX.tick(s<=3)}if(rem<=0){end();return}raf=requestAnimationFrame(lp)};lp();
  $('#pd').onclick=end;$('#ad').onclick=()=>{H.end+=15000;saveH();beat();SFX.tap()};primary=end};
+
+/* ---------- AI judge (Pollinations, free, no key) ---------- */
+async function aiJudge(p,list){const q=p.q.replace(/<[^>]+>/g,'');
+ const sys='You judge answers in a classroom AP Government game about four Supreme Court cases: Griswold v. Connecticut (1965), Roe v. Wade (1973), Planned Parenthood v. Casey (1992), and Dobbs v. Jackson Women\'s Health Organization (2022). Judge only factual accuracy and relevance to the prompt. Accept typos, abbreviations and paraphrases. Opinions, jokes and political statements are wrong. Reply with only a JSON array.';
+ const usr=`Prompt: ${q}\nBackground: ${p.fact}\nAnswers: ${JSON.stringify(list)}\nFor each answer return {"a": the answer exactly as given, "verdict": "correct" or "partial" or "wrong", "obscurity": 0-4 where 0 means most students would say it and 4 means correct but very obscure, "note": a reason under 15 words}.`;
+ const call=async()=>{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
+  try{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:sys},{role:'user',content:usr}],temperature:0.2,private:true}),signal:ctl.signal});
+   if(r.status===402||r.status===429){return{retry:+(r.headers.get('Retry-After')||8)}}
+   if(!r.ok)return null;const j=await r.json();const txt=j.choices?.[0]?.message?.content||'';const m=txt.match(/\[[\s\S]*\]/);return m?JSON.parse(m[0]):null}catch(e){return null}finally{clearTimeout(to)}};
+ let out=await call();if(out&&out.retry){await new Promise(r=>setTimeout(r,Math.min(15,out.retry)*1000));out=await call()}
+ const map={};if(Array.isArray(out))out.forEach(x=>{if(x&&typeof x.a==='string')map[norm(x.a)]={v:String(x.verdict||'').toLowerCase(),o:Math.max(0,Math.min(4,Math.round(+x.obscurity||0))),n:String(x.note||'').slice(0,140)}});
+ if(!Array.isArray(out))list.forEach(a=>map[norm(a)]={v:'down',o:0,n:''});
+ return map}
 function scoreRoom(){const p=pById(H.sel[H.pi]);const R={};Object.values(H.pl).forEach(v=>v.p=v.s);
- Object.entries(H.ans).forEach(([id,a])=>{const m=match(p,a.v);let r={kind:m.kind,tier:m.tier??-1,name:m.e?m.e.name:'',eid:m.e?m.e.id:'',why:m.why||'',raw:a.v};if(m.kind==='spam'||m.kind==='blank')r.kind='spam';R[id]=r});
+ Object.entries(H.ans).forEach(([id,a])=>{const m=match(p,a.v);let r={kind:m.kind,tier:m.tier??-1,name:m.e?m.e.name:'',eid:m.e?m.e.id:'',why:m.why||'',raw:a.v};const J=m.kind==='effort'&&H.ai?H.ai[norm(a.v)]:null;if(J){if(J.v==='correct'){r={kind:'tier',tier:J.o,name:a.v,eid:'ai:'+norm(a.v),why:'Judged by AI: '+J.n,raw:a.v,ai:1}}else if(J.v==='partial'){r={kind:'partial',tier:-1,name:a.v,eid:'',why:'Judged by AI: '+J.n,raw:a.v,ai:1}}else if(J.v==='down'){r.why='The AI judge was unreachable, so this got the effort point.'}else{r.why='Judged by AI: '+(J.n||'not accurate for this prompt.')}}if(m.kind==='spam'||m.kind==='blank')r.kind='spam';R[id]=r});
  const g={};Object.entries(R).forEach(([id,r])=>{if(r.kind==='tier')(g[r.eid]=g[r.eid]||[]).push(id)});
  Object.values(g).forEach(ids=>ids.forEach(id=>{const r=R[id];r.c=ids.length;r.tier=Math.max(0,r.tier-(ids.length-1))}));
  Object.entries(R).forEach(([id,r])=>{r.pts=r.kind==='tier'?TIERS[r.tier].p:SIDE[r.kind].p;H.pl[id].s+=r.pts});
@@ -637,18 +651,19 @@ function pView(ph){clearT();primary=null;const mine=ST&&ST.pl?ST.pl[me.id]:null;
  if(ph==='ready'){const p=pById(ST.q);view.innerHTML=`<div class="pv ready" style="min-height:60vh"><div class="qn">Prompt ${ST.pi+1} of ${ST.n}</div><h2 class="q" style="font-size:32px">${p.q}</h2><div class="cd">…</div></div>`;return}
  if(ph==='answer'){const p=pById(ST.q);const done=myAns[ST.pi];
   view.innerHTML=`<div class="pv"><div class="row" style="justify-content:space-between"><span class="qn">Prompt ${ST.pi+1} of ${ST.n}</span><span class="tnum" style="font-size:44px" id="tn"></span></div><div class="art" style="max-width:200px">${ART[p.id]}</div><h2 class="q" style="font-size:28px">${p.q}</h2><div class="tbar" id="tb"><i id="tf"></i></div><div class="hints" id="hn">${hintHTML(p.id,false)}</div>
-  ${done?`<div class="panel"><div class="mu">Your answer</div><div class="ans" style="font-size:36px">${esc(done.v)}</div><p class="msg" id="ack">${(ST.pl[me.id]||[])[2]?'Locked in. Watch the screen.':'Sending…'}</p></div>`:
-  `<form class="solo" id="af"><input class="inp" id="ai" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" aria-label="Your answer"><button class="btn" id="ab">Lock it in</button><div class="msg" id="am">Rarer is deeper. Wrong guesses bounce, so keep trying.</div><button class="ghost" id="any" type="button" hidden>Submit it anyway for 1 point</button></form>`}</div>`;
+  ${done?`<div class="panel"><div class="mu">Your answer</div><div class="ans" style="font-size:36px">${esc(done.v)}</div><p class="msg" id="ack">${(ST.pl[me.id]||[])[2]?'Locked in. Watch the screen.':'Sending…'}</p>${done.f?'<p class="mu">Not in the answer bank, so the AI judge will rule on it.</p>':''}</div>`:
+  `<form class="solo" id="af"><input class="inp" id="ai" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" aria-label="Your answer"><button class="btn" id="ab">Lock it in</button><div class="msg" id="am">Rarer is deeper. Answers not in the bank get judged by AI.</div><button class="ghost" id="any" type="button" hidden>Submit it anyway for 1 point</button></form>`}</div>`;
   let last=-1,hon=false;const tot=(ST.secs||45)*1000;const lp=()=>{const rem=Math.max(0,localEnd-Date.now());const s=Math.ceil(rem/1000);const tf=$('#tf');if(!tf)return;if(!hon&&rem<=tot/2){hon=true;const hn=$('#hn');if(hn)hn.innerHTML=hintHTML(p.id,true)}tf.style.transform=`scaleX(${Math.min(1,rem/tot)})`;$('#tb').classList.toggle('low',rem<10000);if(s!==last){last=s;$('#tn').textContent=s}if(rem>0)raf=requestAnimationFrame(lp)};lp();
   if(!done){const ai=$('#ai');ai.focus();let pending='';
    const send=(v,f)=>{myAns[ST.pi]={v,f};SFX.lock();pub('ans',{id:me.id,pi:ST.pi,v,f});pView('answer')};
    $('#af').onsubmit=e=>{e.preventDefault();const v=ai.value.trim();const r=match(p,v);const m=$('#am');
-    if(r.kind==='tier'||r.kind==='partial'){send(v,false);return}
+    if(r.kind==='tier'||r.kind==='partial'||r.kind==='effort'||r.kind==='wrong'){send(v,r.kind!=='tier'&&r.kind!=='partial');return}
     SFX.bad();ai.classList.remove('shake');void ai.offsetWidth;ai.classList.add('shake');m.className='msg bad';
     m.textContent=r.why?r.why:r.kind==='spam'||r.kind==='blank'?'That doesn\'t count. Try a real answer.':'Not on the record. Try another, or submit it anyway.';
     $('#any').hidden=!(r.kind==='effort'||r.kind==='wrong');pending=v;ai.select()};
    $('#any').onclick=()=>{if(pending)send(pending,true)}}
   return}
+ if(ph==='judging'){view.innerHTML=`<div class="pv ready" style="min-height:60vh"><div class="judge"><i></i><i></i><i></i></div><h2 class="q" style="font-size:32px">The AI judge is ruling…</h2></div>`;return}
  if(ph==='reveal'){const r=ST.res&&ST.res[me.id];view.innerHTML=`<div class="pv ready" style="min-height:60vh"><div class="qn">Reveal</div><h2 class="q" style="font-size:34px">${r?'Watch for your answer…':'You didn\'t answer this one.'}</h2>${r?`<div class="ans" style="font-size:30px">${esc(r.raw)}</div>`:''}</div>`;return}
  if(ph==='recap'){const r=ST.res&&ST.res[me.id];const T=r?(r.kind==='tier'?TIERS[r.tier]:SIDE[r.kind]):null;view.innerHTML=`<div class="pv ready" style="min-height:60vh"><div class="qn">${myRank()}</div>${T?`<div class="tier" style="--c:${T.c};font-size:44px">${T.n}</div><div class="pts" style="--c:${T.c}">+${r.pts}</div>`:''}<div class="tnum">${sc*10} ft</div><p class="mu">Next prompt soon.</p></div>${plb(10)}`;return}
  if(ph==='board'){const d=sc-((mine&&mine[3])??sc);view.innerHTML=`<div class="pv"><div class="qn">Leaderboard</div><h2 class="q" style="font-size:44px">You're ${myRank()}</h2><div class="pts" style="--c:#5ff2d0">${d?'+'+d+' this round · ':''}${sc*10} ft</div>${plb(10)}</div>`;SFX.land(2);return}
