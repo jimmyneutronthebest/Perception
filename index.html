@@ -1,0 +1,560 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Docket</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a classroom arcade game, loud on reveals, quiet everywhere else
+   IDEA a Krillion dive: every answer sinks through six depth zones; rarer = deeper
+   PICTURE the depth column with a sinking gavel, plus standings lanes as a race to the bottom
+   COLOUR deep-sea navy ground, seafoam support, coral accent, six tier colours
+   TYPE Archivo (wide, heavy) display + Archivo text, Fraunces italic for case names
+   LAYOUT projector: column left, card right; phone: column on top, card below */
+:root{color-scheme:dark;--bg:#050d16;--p:#0c1a27;--p2:#122436;--ln:#1e3448;--ink:#eaf4f7;--mu:#93a9b8;--sea:#5ff2d0;--co:#ff6b57}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.d{font-family:Archivo,sans-serif;font-stretch:118%;font-weight:850;letter-spacing:-.02em;line-height:1.05;margin:0}
+i.c,.case{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto 1fr;min-height:100%}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px max(3vw,16px);border-bottom:1px solid var(--ln);background:#04101a}
+.logo{font:900 22px/1 Archivo;font-stretch:125%;letter-spacing:-.03em;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo svg{width:26px;height:26px}
+.phase{color:var(--mu);font-weight:600}
+.snd{display:flex;align-items:center;gap:8px;background:var(--p);border:1px solid var(--ln);border-radius:999px;padding:4px 10px 4px 4px}
+.snd button{width:40px;height:40px;border-radius:50%;border:0;background:var(--p2);font-size:18px}
+.snd input{width:96px;accent-color:var(--sea)}
+.ghost{background:transparent;border:1px solid var(--ln);border-radius:10px;padding:8px 12px;min-height:44px;color:var(--mu)}
+main{padding:clamp(14px,2.4vw,32px) max(3vw,16px);display:grid}
+.scr{display:grid;gap:18px;align-content:start;width:100%;max-width:1400px;margin:0 auto}
+.btn{font:850 20px/1 Archivo;font-stretch:115%;border:0;border-radius:14px;padding:16px 26px;min-height:56px;background:var(--sea);color:#032018;box-shadow:0 5px 0 #1f8f78;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #1f8f78}
+.btn.co{background:var(--co);color:#2a0802;box-shadow:0 5px 0 #a8382a}
+.btn.dk{background:var(--p2);color:var(--ink);box-shadow:0 5px 0 #06111b}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:clamp(16px,2vw,26px)}
+.mu{color:var(--mu)}
+kbd{font:700 13px/1 Archivo;background:#000;border-radius:5px;padding:3px 6px;color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* setup */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.hero h1{font-size:clamp(40px,6vw,76px)}
+.hero p{max-width:56ch;color:var(--mu);margin:12px 0 18px}
+.ladder{display:grid;gap:6px}
+.ladder div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,transparent),transparent)}
+.ladder i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.ladder b{font-stretch:115%}
+.ladder em{font-style:normal;font-weight:800;color:var(--c)}
+.ladder span{color:var(--mu);font-size:14px;grid-column:2/4}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.teams{display:grid;gap:8px}
+.tm{display:grid;grid-template-columns:18px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.tm i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.inp{font:600 17px/1.2 Archivo;color:var(--ink);background:#06121c;border:2px solid var(--ln);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+.inp:focus{border-color:var(--sea);outline:none}
+.x{width:44px;height:44px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:var(--mu)}
+.chk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--ln)}
+.chk input{width:20px;height:20px;accent-color:var(--sea);margin-top:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-width:56px;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:#06121c;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--sea);color:#032018;border-color:var(--sea)}
+label.l{display:block;font-weight:700;margin:0 0 8px}
+/* prompt + answer */
+.qhead{display:grid;gap:6px}
+.qn{color:var(--sea);font-weight:800;font-stretch:115%}
+.q{font-size:clamp(30px,4.4vw,60px);text-wrap:balance}
+.qh{color:var(--mu);font-size:18px}
+.tbar{height:16px;border-radius:9px;background:#06121c;border:1px solid var(--ln);overflow:hidden;position:relative}
+.tbar i{position:absolute;inset:0;background:var(--sea);transform-origin:left}
+.tbar.low i{background:var(--co)}
+.tnum{font:900 clamp(40px,6vw,72px)/1 Archivo;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:2px solid var(--ln);border-radius:16px;padding:12px;background:var(--p);display:grid;gap:8px;position:relative;transition:border-color .15s}
+.card.lk{border-color:var(--c)}
+.card h3{font-size:20px;display:flex;align-items:center;gap:8px}
+.card h3 i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.lkst{position:absolute;right:10px;top:10px;font:900 14px/1 Archivo;letter-spacing:.04em;color:var(--c);border:2px solid var(--c);padding:5px 7px;border-radius:6px;transform:rotate(-6deg);animation:stamp .3s cubic-bezier(.2,1.8,.4,1)}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-6deg);opacity:0}100%{transform:rotate(-6deg);opacity:1}}
+.nudge{animation:nudge .25s}
+@keyframes nudge{30%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
+.shake{animation:shake .32s}
+@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.solo{display:grid;gap:10px;max-width:760px}
+.solo .inp{font-size:24px;min-height:64px}
+.msg{min-height:26px;color:var(--mu)}
+.msg.bad{color:#ff9c8e}
+.ready{display:grid;place-items:center;min-height:52vh;text-align:center;gap:14px}
+.ready .q{max-width:22ch}
+.cd{font:900 120px/1 Archivo;color:var(--sea);animation:pop .9s ease-out}
+@keyframes pop{0%{transform:scale(1.6);opacity:0}30%{opacity:1;transform:none}}
+/* reveal */
+.rv{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.4fr);gap:clamp(14px,2vw,28px);align-items:stretch;min-height:min(78vh,820px)}
+.col{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--ln);min-height:420px;background:#02060c}
+.col svg{position:absolute;inset:0;width:100%;height:100%}
+.col svg text{font:700 14px Archivo;paint-order:stroke;stroke:#02060c;stroke-width:4px}
+.rc{display:grid;align-content:center;gap:14px;padding:clamp(10px,2vw,24px) 0}
+.who{display:flex;align-items:center;gap:10px;font:800 22px/1.1 Archivo;font-stretch:115%}
+.who i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.who small{font-weight:600;color:var(--mu);font-stretch:100%;font-size:16px}
+.ans{font:900 clamp(38px,5.6vw,86px)/1.02 Archivo;font-stretch:112%;letter-spacing:-.03em;overflow-wrap:anywhere}
+.ans.empty{color:var(--mu);font-size:clamp(28px,3vw,44px)}
+.as{color:var(--mu);font-size:18px;min-height:1.5em}
+.as b{color:var(--ink)}
+.dup{display:inline-block;background:#2a1a10;color:#ffb38a;border:1px solid #5a3420;border-radius:8px;padding:4px 10px;font-weight:700}
+.land{display:grid;gap:6px;min-height:150px;align-content:start}
+.tier{font:900 clamp(40px,5vw,78px)/1 Archivo;font-stretch:120%;color:var(--c);animation:stamp2 .45s cubic-bezier(.2,1.7,.4,1)}
+@keyframes stamp2{0%{transform:scale(2.4);opacity:0}100%{transform:none;opacity:1}}
+.pts{font:900 clamp(26px,3vw,40px)/1 Archivo;color:var(--c)}
+.blurb{color:var(--mu);font-size:18px}
+.why{color:#ffd9a8;font-size:18px;max-width:60ch}
+.hostbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--ln);padding-top:14px}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{border:2px solid var(--c);background:transparent;border-radius:10px;padding:8px 10px;min-height:44px;font-weight:800;color:var(--c)}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--ln)}
+.dots i.on{background:var(--sea)}
+.dots i.now{background:#fff}
+/* recap + lanes */
+.rcp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(14px,2vw,28px)}
+.fact{font:500 clamp(22px,2.4vw,32px)/1.3 Fraunces,Georgia,serif}
+.miss{display:grid;gap:8px;margin-top:14px}
+.miss div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border-left:4px solid var(--c);padding:4px 10px;background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:0 8px 8px 0}
+.miss b{font-stretch:112%}
+.miss span{color:var(--c);font-weight:700;font-size:14px}
+.lanes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;height:min(62vh,560px);min-height:320px}
+.lane{position:relative;border-radius:14px;background:linear-gradient(#17698d,#0a2c45 35%,#030812);overflow:hidden;border:1px solid var(--ln)}
+.lane .mk{position:absolute;left:50%;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--c);border:3px solid #02060c;display:grid;place-items:center;font:900 15px/1 Archivo;color:#02060c;transition:top 1.4s cubic-bezier(.3,.1,.2,1)}
+.lane .nm{position:absolute;left:4px;right:4px;bottom:6px;text-align:center;font-weight:800;font-size:14px;line-height:1.15;overflow-wrap:anywhere}
+.lane .ft{position:absolute;left:0;right:0;top:8px;text-align:center;font:800 14px/1 Archivo;color:#cfe9f2}
+.lane .rk{position:absolute;left:0;right:0;top:28px;text-align:center;font-size:13px;color:var(--mu)}
+/* final */
+.fin{display:grid;gap:10px;max-width:900px;width:100%;margin:0 auto}
+.fr{display:grid;grid-template-columns:56px 18px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;animation:rise .5s cubic-bezier(.2,1.5,.4,1) both}
+.fr b{font:900 26px/1 Archivo}
+.fr i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.fr span{font:800 22px/1.1 Archivo;font-stretch:112%}
+.fr em{font-style:normal;font:900 24px/1 Archivo;white-space:nowrap}
+.fr.win{border:3px solid var(--sea);background:linear-gradient(90deg,#0f3a3a,var(--p))}
+@keyframes rise{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
+/* big moment */
+.boom{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:radial-gradient(circle,rgba(70,10,30,.85),rgba(2,4,10,.95));cursor:pointer;overflow:hidden}
+.boom .rays{position:absolute;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,92,138,.14) 0 7deg,transparent 7deg 18deg);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.boom .in{position:relative;text-align:center;padding:16px;animation:pop .7s ease-out}
+.boom h2{font-size:clamp(56px,11vw,150px);color:#ff5c8a;font-stretch:125%}
+.boom p{font:800 clamp(20px,3vw,32px)/1.2 Archivo;margin:10px 0 0}
+.boom small{display:block;color:var(--mu);margin-top:16px}
+/* track */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--ln);background:var(--p);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:800}
+.tabs button[aria-current=true]{background:var(--sea);color:#032018}
+.verse{font:800 clamp(22px,2.6vw,36px)/1.35 Archivo;font-stretch:108%}
+.verse span{display:block}
+details.script{background:var(--p2);border-radius:12px;padding:12px 16px}
+details.script summary{cursor:pointer;font-weight:800;min-height:28px}
+details.script p{margin:8px 0;color:#d6e6ee}
+.rub{display:grid;grid-template-columns:minmax(120px,1fr) repeat(3,auto) 70px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.rub .seg button{min-width:44px}
+.rub em{font-style:normal;font:900 22px/1 Archivo;text-align:right}
+.rub textarea{grid-column:1/-1;font:600 16px/1.4 Archivo;background:#06121c;color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;min-height:56px;resize:vertical}
+.read{position:fixed;inset:0;z-index:30;background:rgba(2,6,12,.96);display:grid;place-items:center;padding:24px;cursor:pointer}
+.read div{font:800 clamp(28px,4.4vw,64px)/1.25 Archivo;max-width:26ch;white-space:pre-wrap;text-align:center}
+.resume{background:#0f2f2a;border:1px solid #1f6b5c;border-radius:14px;padding:12px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.share{white-space:pre;font:16px/1.4 ui-monospace,monospace;background:#06121c;border:1px solid var(--ln);border-radius:10px;padding:12px;overflow-x:auto}
+@media(max-width:860px){.hero,.rv,.rcp{grid-template-columns:1fr}.col{min-height:300px;height:44vh}.lanes{height:44vh}.rub{grid-template-columns:1fr 1fr 1fr 60px}.rub>b{grid-column:1/-1}}
+@media(max-width:520px){.snd input{width:70px}.lanes{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));height:auto}.lane{height:180px}}
+
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:stretch}
+.qrbox{background:#fff;display:grid;place-items:center;padding:24px}
+.qrbox img,.qrbox canvas{width:min(100%,62vh)!important;height:auto!important;image-rendering:pixelated}
+.names{display:flex;flex-wrap:wrap;gap:8px}
+.names span{background:var(--p2);border:1px solid var(--ln);border-radius:999px;padding:6px 12px;font-weight:700;animation:rise .4s both}
+.lb{display:grid;gap:8px;margin-top:10px}
+.lb div{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1.2fr) auto;gap:10px;align-items:center}
+.lb b{font:900 20px/1 Archivo;color:var(--sea)}
+.lb span{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#1d7fa8,var(--sea))}
+.lb em{font-style:normal;font-weight:800;white-space:nowrap}
+.pv{display:grid;gap:14px;max-width:560px;width:100%;margin:0 auto}
+#net{font-weight:700;font-size:14px}
+body.phone .snd input{width:70px}
+@media(max-width:860px){.lobby{grid-template-columns:1fr}}
+</style></head><body>
+<div class="app">
+<header class="top">
+  <div class="logo"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="5" width="14" height="7" rx="2" fill="#5ff2d0" transform="rotate(-30 10 8)"/><rect x="11" y="10" width="3.4" height="14" rx="1.5" fill="#eaf4f7" transform="rotate(-30 12.7 17)"/></svg>The Docket</div>
+  <span class="phase" id="phase"></span><span id="net"></span>
+  <div class="snd"><button id="mute" aria-label="Sound on">🔊</button><input id="vol" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Volume"></div>
+</header>
+<main><section class="scr" id="view"></section></main>
+</div>
+<div class="boom" id="boom" hidden><div class="rays"></div><div class="in"><h2>One in Nine</h2><p id="boomT"></p><small>Tap or press space</small></div></div>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const view=$('#view');
+/* ---------- tiers ---------- */
+const TIERS=[
+ {k:'h',n:'Headline',p:10,c:'#b9c9d2',e:'⬜',b:'Half the room said it.'},
+ {k:'t',n:'Talking Point',p:15,c:'#a29bff',e:'🟪',b:'Sounds deep. Everyone thought so.'},
+ {k:'b',n:'Brief',p:30,c:'#4fdca9',e:'🟩',b:'You did the reading.'},
+ {k:'f',n:'Footnote',p:60,c:'#ffd25e',e:'🟨',b:'You read the fine print.'},
+ {k:'s',n:'Sealed Record',p:85,c:'#ff9447',e:'🟧',b:'Pulled from the archive.'},
+ {k:'n',n:'One in Nine',p:100,c:'#ff5c8a',e:'🟥',b:'Nine justices. One of you.'}];
+const SIDE={partial:{n:'Partial credit',p:5,c:'#7fb1c9'},effort:{n:'Effort point',p:1,c:'#5f7f92'},blank:{n:'No answer',p:0,c:'#3d5566'},spam:{n:'Not an answer',p:0,c:'#3d5566'},wrong:{n:'Effort point',p:1,c:'#5f7f92'}};
+
+/* ---------- prompts. "Display=alias=alias" separated by | ---------- */
+const P=[
+{id:'gris',short:'Griswold',q:'Name any detail from <i class="c">Griswold v. Connecticut</i> (1965).',h:'A person, a fact, the vote, a phrase from the opinions.',
+fact:'In 1965 the Court struck down Connecticut\'s 1879 ban on birth control 7–2, and Justice Douglas found a right to privacy in the "penumbras" of the Bill of Rights.',
+t:{h:'Birth control=contraception=contraceptives=the pill=birth control pills|Right to privacy=privacy|Married couples=marriage=married people=marital privacy',
+t:'Penumbras=penumbra|Connecticut=connecticut law',
+b:'7–2=7 2|Estelle Griswold|Planned Parenthood League of Connecticut=planned parenthood|William O. Douglas=douglas|Emanations=penumbras and emanations|Zones of privacy=zone of privacy|9th Amendment=9 amendment|4th Amendment=4 amendment|1st Amendment=1 amendment|5th Amendment=5 amendment|Struck down the law=struck down=overturned the ban|Fined $100=100 fine=fined=fine|Bill of Rights|14th Amendment=14 amendment=due process',
+f:'C. Lee Buxton=buxton|1879 law=1879|3rd Amendment=3 amendment|Arthur Goldberg=goldberg|New Haven=new haven clinic|Hugo Black=black|Potter Stewart=stewart|Marital bedroom=sacred precincts=bedroom|Comstock law=comstock|Earl Warren=warren|"Older than the Bill of Rights"=older than bill of rights|John Marshall Harlan=harlan|Byron White=white|Eisenstadt v. Baird=eisenstadt',
+s:'Poe v. Ullman=poe|Thomas Emerson=emerson|Accessory statute=accessory=accessories|Tom C. Clark=tom clark|William Brennan=brennan|Joseph B. Clark',
+n:'"An uncommonly silly law"=uncommonly silly=silly law'},
+partial:[['1967=1966=1964=1963','Griswold was decided in 1965.'],['Abortion=abortion rights','Griswold was about birth control. Roe built on it eight years later.'],['Unmarried couples=single people=unmarried','Griswold covered married couples. Eisenstadt (1972) extended it to unmarried people.']],
+wrong:[['Griswold=griswold v connecticut','That\'s the case name. Name a detail inside it.'],['Ruth Bader Ginsburg=ginsburg=rbg','She joined the Court in 1993.']]},
+
+{id:'roe',short:'Roe',q:'Name any detail from <i class="c">Roe v. Wade</i> (1973).',h:'The people, the framework, the vote, the reasoning.',
+fact:'In 1973 the Court ruled 7–2 that the 14th Amendment\'s due process clause protects a right to abortion, and it used a trimester framework to limit when states could regulate.',
+t:{h:'Legalized abortion=abortion=abortion rights=right to abortion=abortion legal|Jane Roe=jane roe pseudonym|Trimesters=trimester=trimester framework|Right to privacy=privacy',
+t:'Norma McCorvey=mccorvey|Texas=texas law',
+b:'Henry Wade|7–2=7 2|Harry Blackmun=blackmun|14th Amendment=14 amendment|Due process clause=due process|Viability|1973|Dallas=dallas county|First trimester=1 trimester|Second trimester=2 trimester|Third trimester=3 trimester',
+f:'Sarah Weddington=weddington|Linda Coffee|William Rehnquist=rehnquist|Byron White=white|"Raw judicial power"=raw judicial power=raw power|Argued twice=reargued=reargument=argued twice|Warren Burger=burger|Potter Stewart=stewart|Thurgood Marshall=marshall|William O. Douglas=douglas|William Brennan=brennan|Lewis Powell=powell|Class action|Strict scrutiny|Compelling state interest=compelling interest|Potential life=potentiality of human life|Doe v. Bolton=doe',
+s:'January 22, 1973=january 22|Jay Floyd=floyd|Robert Flowers|Mootness=moot|9th Amendment=9 amendment|James Hubert Hallford=hallford|Hippocratic Oath=hippocratic',
+n:'"Capable of repetition, yet evading review"=capable of repetition=evading review'},
+partial:[['1972=1974=1971','Decided January 22, 1973. It was first argued in December 1971.'],['Overturned in 2022=overturned=dobbs','True later, but that\'s Dobbs, not a detail of Roe itself.'],['Planned Parenthood','That\'s Casey. Roe\'s parties were Jane Roe and Henry Wade.']],
+wrong:[['Roe=roe v wade','That\'s the case name. Name a detail inside it.'],['Wade','That\'s the case name. Henry Wade, the Dallas DA, would count.'],['Ruth Bader Ginsburg=ginsburg=rbg','She joined the Court in 1993.']]},
+
+{id:'casey',short:'Casey',q:'Name anything <i class="c">Planned Parenthood v. Casey</i> (1992) upheld, struck down, or said.',h:'Provisions, the test, the justices, the reasoning.',
+fact:'In 1992 a 5–4 Court kept Roe\'s core holding but replaced the trimester framework with the "undue burden" test, upholding Pennsylvania\'s 24-hour wait and parental consent while striking down spousal notification.',
+t:{h:'Undue burden=undue burden test=undue burden standard|Reaffirmed Roe=kept roe=upheld roe=roe stays=kept abortion legal',
+t:'24-hour waiting period=waiting period=24 hour=24 hours',
+b:'Parental consent=parent consent=parents consent|Informed consent|Struck down spousal notification=spousal notification=husband notification=notify husband=tell husband=spouse|Viability=viability line|Pennsylvania|Ended the trimester framework=trimester=no more trimesters=replaced trimester|5–4=5 4|Sandra Day O\'Connor=oconnor|Anthony Kennedy=kennedy|David Souter=souter|Joint opinion=plurality|1992',
+f:'Judicial bypass=bypass|Pennsylvania Abortion Control Act=abortion control act|Robert Casey=governor casey|Stare decisis=precedent|Reliance interests=reliance|William Rehnquist=rehnquist|Antonin Scalia=scalia|Harry Blackmun=blackmun|John Paul Stevens=stevens|Clarence Thomas=thomas|Byron White=white|Substantial obstacle',
+s:'Reporting requirements=recordkeeping=reporting|Kathryn Kolbert=kolbert|Ernest Preate=preate|Kenneth Starr=ken starr=starr|"The mystery of human life"=mystery of human life=heart of liberty|Planned Parenthood of Southeastern Pennsylvania=southeastern pennsylvania',
+n:'Medical emergency definition=medical emergency'},
+partial:[['Struck down the waiting period=struck down waiting period','Casey upheld the 24-hour wait. It struck down spousal notification.'],['Overturned Roe=overturned=overruled roe','Casey kept Roe\'s core holding. Dobbs overturned both in 2022.'],['Upheld spousal notification=upheld spousal','Spousal notification was the one major provision struck down.']],
+wrong:[['Casey=planned parenthood v casey','That\'s the case name. Name a detail inside it.'],['Ruth Bader Ginsburg=ginsburg=rbg','She joined the Court in 1993, a year after Casey.']]},
+
+{id:'dobbs',short:'Dobbs',q:'Name any detail from <i class="c">Dobbs v. Jackson Women\'s Health Organization</i> (2022).',h:'The law, the votes, the opinions, the people.',
+fact:'On June 24, 2022 the Court voted 6–3 to uphold Mississippi\'s 15-week ban and 5–4 to overturn Roe and Casey, holding that abortion is not "deeply rooted in this Nation\'s history and tradition" and returning the issue to the states.',
+t:{h:'Overturned Roe=overturned=overruled roe=roe overturned=overturned roe v wade|Mississippi=mississippi law|Returned it to the states=states decide=back to the states=returned to states=states rights=state decides',
+t:'15 weeks=15 week ban=15 week|Samuel Alito=alito',
+b:'6–3=6 3|5–4=5 4|2022|Gestational Age Act=gestational age|Thomas Dobbs=thomas dobbs|Jackson Women\'s Health Organization=jackson womens health=jackson|"History and tradition"=history tradition=deeply rooted=deeply rooted in history|Overturned Casey=casey|John Roberts=roberts|Not in the Constitution=not mentioned in constitution=constitution doesnt mention abortion|14th Amendment=14 amendment|Due process|Viability|Clarence Thomas=thomas|Brett Kavanaugh=kavanaugh|Amy Coney Barrett=barrett|Neil Gorsuch=gorsuch|Stephen Breyer=breyer|Sonia Sotomayor=sotomayor|Elena Kagan=kagan|Dissent=dissenters',
+f:'Leaked draft=leak=leaked=draft leaked|Politico|June 24=june 24 2022|Thomas concurrence=reconsider griswold=griswold|Obergefell|Lawrence v. Texas=lawrence|"Egregiously wrong"=egregiously wrong|Stare decisis|Brown v. Board=brown|Plessy v. Ferguson=plessy|Roberts concurrence=roberts concurred|Kavanaugh concurrence=neutral|Joint dissent|Only clinic in Mississippi=only clinic|The Pink House=pink house|Washington v. Glucksberg=glucksberg|Trigger laws=trigger law|"Elected representatives"=elected representatives=return to the people',
+s:'Scott Stewart|Julie Rikelman=rikelman|Elizabeth Prelogar=prelogar|Argued December 1, 2021=december 1=2021=argued 2021|"A serious jolt"=serious jolt|Lynn Fitch=fitch|Passed in 2018=2018|State health officer=health officer|Fifth Circuit=5 circuit|Matthew Hale=hale|Workability',
+n:'"With sorrow… we dissent"=with sorrow=sorrow'},
+partial:[['6-week ban=6 week=6 weeks=heartbeat','Mississippi\'s law was 15 weeks. Six-week laws are other states\' laws.'],['Banned abortion=abortion banned=made abortion illegal=banned abortion nationwide','Dobbs didn\'t ban abortion itself. It returned the question to states and Congress.'],['Overturned Griswold','Only Thomas\'s concurrence called for revisiting Griswold. The majority said its ruling didn\'t touch it.']],
+wrong:[['Dobbs=dobbs v jackson','That\'s the case name. Thomas Dobbs, Mississippi\'s health officer, would count.'],['Ketanji Brown Jackson=ketanji','She was sworn in June 30, 2022, six days after Dobbs. The "Jackson" in the case is the clinic.'],['Ruth Bader Ginsburg=ginsburg=rbg','She died in 2020. Amy Coney Barrett took her seat before Dobbs.'],['Unanimous=9 0','The votes were 6–3 and 5–4.']]},
+
+{id:'ppl',short:'People',q:'Name a person connected to any of these four cases.',h:'Justices who sat on them, the parties, the lawyers who argued.',
+fact:'Justice Blackmun wrote Roe in 1973 and was still on the Court to help keep it in Casey in 1992.',
+t:{h:'Jane Roe=roe|Samuel Alito=alito',
+t:'Norma McCorvey=mccorvey|Clarence Thomas=thomas|Amy Coney Barrett=barrett|Brett Kavanaugh=kavanaugh',
+b:'Henry Wade=wade|Estelle Griswold=griswold|Thomas Dobbs=dobbs|Harry Blackmun=blackmun|John Roberts=roberts|Neil Gorsuch=gorsuch|Sonia Sotomayor=sotomayor|Elena Kagan=kagan|Stephen Breyer=breyer|Sandra Day O\'Connor=oconnor|William O. Douglas=douglas',
+f:'Sarah Weddington=weddington|Linda Coffee|Anthony Kennedy=kennedy|David Souter=souter|Robert Casey=casey|William Rehnquist=rehnquist|Byron White=white|Antonin Scalia=scalia|C. Lee Buxton=buxton|Thurgood Marshall=marshall|Warren Burger=burger|John Paul Stevens=stevens|Earl Warren=warren',
+s:'Arthur Goldberg=goldberg|Potter Stewart=stewart|Hugo Black|John Marshall Harlan=harlan|William Brennan=brennan|Lewis Powell=powell|Tom C. Clark=tom clark|Julie Rikelman=rikelman|Scott Stewart|Elizabeth Prelogar=prelogar|Kathryn Kolbert=kolbert|Ernest Preate=preate|Kenneth Starr=ken starr|Jay Floyd|Robert Flowers|Lynn Fitch|James Hubert Hallford=hallford',
+n:'Thomas Emerson=emerson'},
+partial:[],
+wrong:[['Ruth Bader Ginsburg=ginsburg=rbg','She joined in 1993: too late for Casey, and she died before Dobbs.'],['Ketanji Brown Jackson=ketanji','She joined June 30, 2022, six days after Dobbs.']]},
+
+{id:'con',short:'Constitution',q:'Name a part of the Constitution, or a right, these cases argued over.',h:'Amendments, clauses, rights, doctrines.',
+fact:'Griswold found privacy in the "penumbras" of several amendments, Roe and Casey placed it in the 14th Amendment\'s due process clause, and Dobbs said that clause does not cover abortion.',
+t:{h:'14th Amendment=14 amendment|Right to privacy=privacy',
+t:'Due process clause=due process',
+b:'9th Amendment=9 amendment|4th Amendment=4 amendment|1st Amendment=1 amendment|5th Amendment=5 amendment|Liberty=liberty interest|Bill of Rights',
+f:'Equal protection clause=equal protection|Substantive due process|Penumbras=penumbras and emanations=penumbra|Unenumerated rights=unenumerated|Freedom of association=association',
+s:'Marital privacy|Self-incrimination clause=self incrimination|Privileges or Immunities Clause=privileges or immunities',
+n:'3rd Amendment=3 amendment=quartering soldiers'},
+partial:[['10th Amendment=10 amendment','Dobbs sent the issue to the states, but the fight was over the 14th Amendment, not the 10th.'],['Bodily autonomy=right to choose','A real argument in the debate, but the Court framed it as 14th Amendment liberty and privacy.']],
+wrong:[['2nd Amendment=2 amendment','Gun rights. Not part of these cases.'],['Commerce clause','Not part of these cases.']]},
+
+{id:'cases',short:'Other cases',q:'Name another Supreme Court case tied to these four.',h:'Cases they cited, built on, or set up.',
+fact:'Dobbs compared overturning Roe to Brown v. Board overturning Plessy, and Thomas\'s concurrence named Griswold, Lawrence and Obergefell as cases to reconsider.',
+t:{h:'Brown v. Board of Education=brown v board=brown',
+t:'Obergefell v. Hodges=obergefell',
+b:'Lawrence v. Texas=lawrence|Loving v. Virginia=loving|Plessy v. Ferguson=plessy|Eisenstadt v. Baird=eisenstadt',
+f:'Washington v. Glucksberg=glucksberg|Webster v. Reproductive Health Services=webster|Gonzales v. Carhart=gonzales|Whole Woman\'s Health v. Hellerstedt=whole womans health=hellerstedt|Poe v. Ullman=poe|Mapp v. Ohio=mapp|Katz v. United States=katz|Bowers v. Hardwick=bowers|Lochner v. New York=lochner',
+s:'Stenberg v. Carhart=stenberg|Planned Parenthood v. Danforth=danforth|June Medical Services v. Russo=june medical|Meyer v. Nebraska=meyer|Pierce v. Society of Sisters=pierce|Skinner v. Oklahoma=skinner|Carey v. Population Services=carey|West Coast Hotel v. Parrish=west coast hotel|Akron v. Akron Center=akron|Thornburgh v. ACOG=thornburgh|Harris v. McRae=mcrae|Maher v. Roe=maher',
+n:'Doe v. Bolton=doe=doe v bolton'},
+partial:[['Marbury v. Madison=marbury|Miranda v. Arizona=miranda|Gideon v. Wainwright=gideon|Tinker v. Des Moines=tinker|Citizens United|McCulloch v. Maryland=mcculloch|Engel v. Vitale=engel|Baker v. Carr=baker|Shaw v. Reno=shaw|Schenck v. US=schenck|Wisconsin v. Yoder=yoder|New York Times v. US=pentagon papers','A real landmark case, but not tied to these four.']],
+wrong:[['Roe v. Wade=roe|Griswold|Planned Parenthood v. Casey=casey|Dobbs','That\'s one of the four. Name another case.']]},
+
+{id:'yrs',short:'Years',q:'Name a year that matters to this story, and know why.',h:'Decisions, laws, arguments, appointments.',
+fact:'Griswold (1965) to Dobbs (2022) spans 57 years, and Roe stood for 49 of them.',
+t:{h:'1973: Roe decided=1973|2022: Dobbs decided=2022',
+t:'1965: Griswold decided=1965',
+b:'1992: Casey decided=1992',
+f:'2018: Mississippi passes its 15-week law=2018|1868: 14th Amendment ratified=1868|1972: Eisenstadt v. Baird=1972|1879: Connecticut\'s ban passed=1879',
+s:'2021: Dobbs argued=2021|1791: Bill of Rights ratified=1791|1989: Webster decided=1989|1961: Poe v. Ullman=1961|2020: Barrett joins the Court=2020|1971: Roe first argued=1971',
+n:'1970: Roe filed in Dallas federal court=1970'},
+partial:[['1967=1966=1964','Griswold was 1965.'],['1974','Roe was 1973.'],['1993=1991','Casey was 1992.'],['2023','Dobbs was 2022.']],
+wrong:[]}];
+
+/* ---------- matching ---------- */
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,fifteen:15,twenty:20,first:1,second:2,third:3,fourth:4,fifth:5,ninth:9,tenth:10,fourteenth:14};
+const STOP=new Set('the a an of to in on and v vs versus justice judge was is it that they by for with its s mr ms dr from this'.split(' '));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').replace(/(\d+)(st|nd|rd|th)\b/g,'$1').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').map(w=>NUMW[w]!=null?String(NUMW[w]):w).filter(w=>w&&!STOP.has(w)).join(' ');
+const lev=(a,b)=>{if(a===b)return 0;const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+const tokOk=(t,toks)=>toks.some(u=>u===t||(!/\d/.test(t)&&!/\d/.test(u)&&((t.length>=5&&lev(t,u)<=1)||(t.length>=9&&lev(t,u)<=2))));
+function compile(p){const E=[];let id=0;
+ const add=(str,kind,tier,why)=>str.split('|').forEach(seg=>{const parts=seg.split('=');const al=[...new Set(parts.map(norm).filter(Boolean))];E.push({id:p.id+(id++),name:parts[0],kind,tier,why,al})});
+ TIERS.forEach((T,i)=>p.t[T.k]&&add(p.t[T.k],'tier',i));
+ (p.partial||[]).forEach(([s,w])=>add(s,'partial',-1,w));(p.wrong||[]).forEach(([s,w])=>add(s,'wrong',-1,w));p.E=E}
+P.forEach(compile);
+const MASH=new Set(['idk','i dont know','dont know','no idea','pass','skip','nothing','none','asdf','qwerty','lol','lmao','test','hi','hello','bruh','yes','no','ok','sdf','jkl','abc','x','?']);
+function match(p,raw){
+ const a=norm(raw);const r=String(raw||'').trim();
+ if(!r)return{kind:'blank'};
+ if(!a)return{kind:'spam'};
+ const junk=a.length<2||/(.)\1{3,}/.test(a)||MASH.has(a)||MASH.has(r.toLowerCase())||(!/[aeiouy0-9]/.test(a));
+ const toks=a.split(' ');const hits=[];
+ for(const e of p.E){let best=0;
+  for(const al of e.al){
+   if(al===a){best=Math.max(best,1000+al.length);continue}
+   const at=al.split(' ');
+   if(at.every(t=>tokOk(t,toks))&&at.length/toks.length>=.34)best=Math.max(best,at.length*10+al.length/100);
+   else if(!/\d/.test(al)&&al.length>=5&&!/\d/.test(a)&&lev(a,al)<=(al.length>=9?2:1))best=Math.max(best,900);
+  }
+  if(best)hits.push({e,best})}
+ if(!hits.length)return{kind:!junk&&(/[a-z]{3,}/.test(a)||/\d{3,}/.test(a))?'effort':'spam'};
+ hits.sort((x,y)=>y.best-x.best||(y.e.tier-x.e.tier));
+ const tierHits=hits.filter(h=>h.e.kind==='tier'&&h.best<900);
+ if(tierHits.length>=3&&hits[0].best<900){const low=tierHits.reduce((m,h)=>h.e.tier<m.e.tier?h:m);return{kind:'tier',e:low.e,tier:low.e.tier,sink:true}}
+ const e=hits[0].e;return e.kind==='tier'?{kind:'tier',e,tier:e.tier}:{kind:e.kind,e,why:e.why}}
+const ptsOf=r=>r.kind==='tier'?TIERS[r.tier].p:SIDE[r.kind].p;
+
+/* ---------- sound ---------- */
+let AC=null,master=null,muted=false,vol=.7,rum=null;
+const unlock=()=>{try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:vol;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}catch(e){}};
+addEventListener('pointerdown',unlock,{capture:true});addEventListener('keydown',unlock,{capture:true});
+function tone(f,d=.08,type='sine',g=.25,when=0,slide=0){if(!AC||muted)return;const t=AC.currentTime+when,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v).connect(master);o.start(t);o.stop(t+d+.02)}
+const SFX={
+ tap:()=>tone(720,.05,'sine',.18),
+ lock:()=>{tone(150,.12,'square',.18,0,-60);tone(523,.07,'square',.12,.03);tone(784,.12,'square',.12,.1)},
+ tick:(hi)=>tone(hi?1320:1000,.03,'square',.08),
+ buzz:()=>tone(130,.5,'sawtooth',.2,0,-40),
+ cross:i=>{tone(980-i*120,.09,'triangle',.22);tone(1960-i*240,.05,'sine',.06,.02)},
+ bad:()=>tone(220,.16,'square',.12,0,-80),
+ land:i=>{const ch=[[392],[392,494],[392,494,587],[392,494,587,784],[392,523,659,784],[523,659,784,1047]][i]||[330];ch.forEach((f,k)=>tone(f,.5+i*.06,'triangle',.16,k*.06));tone(90,.25,'sine',.35)},
+ small:()=>{tone(330,.2,'triangle',.15);tone(262,.25,'triangle',.12,.08)},
+ fan:()=>{[523,659,784,1047,1319,1568].forEach((f,k)=>tone(f,.35,'square',.09,k*.09));[1047,1319,1568].forEach((f,k)=>tone(f,1.2,'triangle',.12,.6+k*.02))},
+ whoosh:()=>tone(300,.25,'sine',.08,0,500)};
+function rumble(on,level=0){if(!AC||muted){return}
+ if(on&&!rum){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=140;const g=AC.createGain();g.gain.value=0;s.connect(f).connect(g).connect(master);s.start();rum={s,g,f}}
+ if(rum&&on){rum.g.gain.setTargetAtTime(.05+level*.35,AC.currentTime,.08);rum.f.frequency.setTargetAtTime(140+level*260,AC.currentTime,.1)}
+ if(rum&&!on){const r=rum;rum=null;r.g.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>{try{r.s.stop()}catch(e){}},300)}}
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊';$('#mute').setAttribute('aria-label',muted?'Sound off':'Sound on');if(master)master.gain.value=muted?0:vol;if(muted)rumble(false)};
+$('#vol').oninput=e=>{vol=+e.target.value;if(master&&!muted)master.gain.value=vol};
+
+
+/* ---------- depth column + dive ---------- */
+function drawColumn(box,t,target,done,kind){const W=box.clientWidth||400,H=box.clientHeight||600;const top=Math.max(44,H*.08),zh=(H-top-8)/6,mx=Math.min(W*.66,W-46);
+ const zc=['#1d7fa8','#155f86','#0f4466','#0a2d48','#061a2c','#030a14'];
+ let snow='';let sd=7;for(let i=0;i<46;i++){sd=sd*16807%2147483647;const x=sd%W;sd=sd*16807%2147483647;const y=top+(sd%Math.round(H-top));snow+=`<circle cx="${x}" cy="${y}" r="${1+(i%3)*.6}" fill="#cfe9f2" opacity="${.08+(i%4)*.05}"/>`}
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="Depth meter">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9cc4"/><stop offset="1" stop-color="#1d7fa8"/></linearGradient></defs>
+ <rect width="${W}" height="${top}" fill="url(#sky)"/>
+ ${zc.map((c,i)=>`<rect y="${top+i*zh}" width="${W}" height="${zh+1}" fill="${c}"/>`).join('')}
+ <g opacity=".12">${[0,1,2].map(i=>`<polygon points="${W*(.15+i*.3)},${top} ${W*(.25+i*.3)},${top} ${W*(.05+i*.35)},${H} ${W*(-.1+i*.35)},${H}" fill="#bfefff"/>`).join('')}</g>
+ ${snow}
+ <path d="M0 ${top} q ${W/8} -8 ${W/4} 0 t ${W/4} 0 t ${W/4} 0 t ${W/4} 0" fill="none" stroke="#bfefff" stroke-width="3" opacity=".6"/>
+ <text x="12" y="${top-14}" fill="#e8fbff">Surface · 0 ft</text>
+ ${TIERS.map((T,i)=>`<g id="z${i}"><line x1="0" x2="${W}" y1="${top+(i+1)*zh}" y2="${top+(i+1)*zh}" stroke="${T.c}" stroke-opacity=".35" stroke-dasharray="6 6"/><text x="12" y="${top+i*zh+24}" fill="${T.c}">${T.n}</text><text x="12" y="${top+i*zh+42}" fill="${T.c}" opacity=".7">${T.p} pts</text></g>`).join('')}
+ <g id="bub"></g>
+ <g id="mk" transform="translate(${mx},${top-6})"><circle r="26" fill="${t.c}" stroke="#02060c" stroke-width="4"/><g transform="rotate(-35)"><rect x="-12" y="-14" width="24" height="11" rx="3" fill="#f6ead0" stroke="#02060c" stroke-width="2"/><rect x="-2.5" y="-4" width="5" height="18" rx="2" fill="#f6ead0" stroke="#02060c" stroke-width="2"/></g></g>
+ <text id="dep" x="${W-12}" y="${top-14}" text-anchor="end" fill="#e8fbff">0 ft</text></svg>`;
+ const mk=box.querySelector('#mk'),bub=box.querySelector('#bub'),dep=box.querySelector('#dep');
+ const B=i=>top+(i+1)*zh,STOP=i=>top+i*zh+zh*.55;
+ let y=top-6;const put=v=>{y=v;mk.setAttribute('transform',`translate(${mx},${v})`);const f=Math.max(0,(v-top)/(H-top));dep.textContent=Math.round(f*1000)+' ft'};
+ const bubbles=[];const spawn=()=>{if(RM)return;const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',2+Math.random()*3);c.setAttribute('fill','none');c.setAttribute('stroke','#cfe9f2');c.setAttribute('stroke-opacity','.6');bub.appendChild(c);bubbles.push({c,x:mx+(Math.random()*24-12),y:y-20,v:.6+Math.random(),a:1})};
+ const stepB=()=>{for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=b.v*2;b.a-=.015;b.c.setAttribute('cx',b.x+Math.sin(b.y/12)*3);b.c.setAttribute('cy',b.y);b.c.setAttribute('stroke-opacity',Math.max(0,b.a*.6));if(b.a<=0){b.c.remove();bubbles.splice(i,1)}}};
+ const flash=i=>{const z=box.querySelector('#z'+i+' line');if(!z)return;z.setAttribute('stroke-opacity','1');z.setAttribute('stroke-width','4');later(()=>{z.setAttribute('stroke-opacity','.35');z.setAttribute('stroke-width','1')},380)};
+ // non-tier answers: a short sink that doesn't reach Headline
+ const segs=[];const inOut=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,out=x=>1-(1-x)**3,sine=x=>-(Math.cos(Math.PI*x)-1)/2,back=x=>1+2.2*(x-1)**3+1.2*(x-1)**2;
+ if(target<0){segs.push({to:top+zh*(kind==='partial'?.35:kind==='effort'||kind==='wrong'?.18:.04),d:900,e:out})}
+ else{for(let i=0;i<target;i++)segs.push({to:B(i)+3,d:430+i*190,e:inOut,cross:i});segs.push({to:STOP(target),d:520,e:out});
+  if(target<5){segs.push({to:B(target)-14,d:780,e:sine,tease:1});segs.push({hold:320});segs.push({to:STOP(target),d:300,e:back})}}
+ if(RM){put(segs.filter(s=>s.to).pop().to);done();return}
+ let si=-1,s0=0,from=y,skip=false;
+ const skipNow=()=>{skip=true};primary=skipNow;
+ SFX.whoosh();rumble(true,0);
+ const tick=now=>{stepB();if(Math.random()<.35)spawn();
+  if(skip){const last=segs.filter(s=>s.to).pop();put(last.to);for(let k=si+1;k<segs.length;k++)if(segs[k].cross!=null){flash(segs[k].cross)}done();return}
+  if(si<0||now-s0>=(segs[si].d||segs[si].hold)){if(si>=0&&segs[si].cross!=null){SFX.cross(segs[si].cross);flash(segs[si].cross);rumble(true,(segs[si].cross+1)/6)}
+   si++;if(si>=segs.length){rumble(false);done();raf=requestAnimationFrame(function fade(){stepB();if(bubbles.length)raf=requestAnimationFrame(fade)});return}s0=now;from=y}
+  const sg=segs[si];if(sg.to!=null){const k=Math.min(1,(now-s0)/sg.d);put(from+(sg.to-from)*sg.e(k));if(sg.tease)rumble(true,.4+k*.6)}
+  raf=requestAnimationFrame(tick)};
+ later(()=>{raf=requestAnimationFrame(tick)},420)}
+
+
+/* ---------- shell ---------- */
+let primary=null,lastPrim=0,timers=[],raf=0;
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const clearT=()=>{timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);rumble(false)};
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if((e.code==='Space'||e.key==='Enter')&&primary){e.preventDefault();const n=Date.now();if(n-lastPrim<350)return;lastPrim=n;primary()}});
+const setPhase=t=>{$('#phase').textContent=t||''};
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pById=id=>P.find(p=>p.id===id);
+
+/* ---------- relay (public MQTT over secure websockets) ---------- */
+const BROKERS=window.DK_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const PRE='thedocket26/';
+let cli=null,room='',bIdx=0,onMsg=()=>{},netState=$('#net');
+function setNet(ok,txt){netState.textContent=txt;netState.style.color=ok?'#5ff2d0':'#ff9c8e'}
+function connect(code,idx){return new Promise((res,rej)=>{if(!window.mqtt){rej(new Error('lib'));return}
+ const c=mqtt.connect(BROKERS[idx],{clientId:'dk'+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:6000,reconnectPeriod:2000,keepalive:30});
+ let done=false;const to=setTimeout(()=>{if(!done){done=true;try{c.end(true)}catch(e){}rej(new Error('timeout'))}},7000);
+ c.on('connect',()=>{setNet(true,'Live');c.subscribe(PRE+code+'/#');if(!done){done=true;clearTimeout(to);res(c)}});
+ c.on('reconnect',()=>setNet(false,'Reconnecting…'));c.on('offline',()=>setNet(false,'Offline, retrying'));
+ c.on('message',(t,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(e){return}onMsg(t.slice((PRE+code+'/').length),d)})})}
+const pub=(sub,obj,retain=false)=>{if(cli&&cli.connected)cli.publish(PRE+room+'/'+sub,JSON.stringify(obj),{qos:0,retain})};
+
+/* ---------- route ---------- */
+const h=new URLSearchParams(location.hash.slice(1));
+const JOIN=h.get('j');
+
+/* =============== HOST =============== */
+let H=null;
+function hostHome(){const sv=LS.get('dk.host');
+ view.innerHTML=`<div class="hero"><div class="panel"><h1>Dive deep into the record.</h1>
+ <p>Four cases on the right to privacy: <i class="c">Griswold</i>, <i class="c">Roe</i>, <i class="c">Casey</i> and <i class="c">Dobbs</i>. Everyone plays on their phone. Every prompt has dozens of right answers, and the rarer yours is, the deeper it sinks. If other people in the room said the same thing, it floats up.</p>
+ <div class="row"><button class="btn" id="mk">Open a room</button>${sv&&sv.room?`<button class="btn dk" id="rs">Resume room ${esc(sv.room)}</button>`:''}</div><p class="msg" id="hm"></p></div>
+ <div class="panel ladder">${TIERS.map(t=>`<div style="--c:${t.c}"><i></i><b>${t.n}</b><em>${t.p}</em><span>${t.b}</span></div>`).join('')}<div style="--c:#7fb1c9"><i></i><b>Partial credit</b><em>5</em><span>Close, but a detail is off.</span></div><div style="--c:#5f7f92"><i></i><b>Effort point</b><em>1</em><span>A real attempt the record doesn't have.</span></div></div></div>
+ <div class="cfg"><div class="panel"><label class="l">Prompts, in order</label><div id="plist"></div></div>
+ <div class="panel"><label class="l">Answer time</label><div class="seg" id="secs">${[25,45,60].map(s=>`<button aria-pressed="${s===45}" data-s="${s}">${s}s</button>`).join('')}</div>
+ <label class="chk"><input type="checkbox" id="trk" checked><span><b>Finish the Track</b> after the last prompt</span></label><p class="mu"><kbd>Space</kbd> runs every next step.</p></div></div>`;
+ let sel=['gris','roe','casey','dobbs'],secs=45;
+ $('#plist').innerHTML=P.map(p=>`<label class="chk"><input type="checkbox" data-p="${p.id}" ${sel.includes(p.id)?'checked':''}><span><b>${esc(p.short)}</b> <span class="mu">${p.q.replace(/<[^>]+>/g,'')}</span></span></label>`).join('');
+ $('#plist').querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{sel=P.map(p=>p.id).filter(id=>id===c.dataset.p?c.checked:sel.includes(id));if(!sel.length){sel=[c.dataset.p];c.checked=true}});
+ $('#secs').querySelectorAll('button').forEach(b=>b.onclick=()=>{secs=+b.dataset.s;$('#secs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.tap()});
+ const open=async(state)=>{$('#hm').textContent='Connecting to the relay…';
+  for(let i=0;i<BROKERS.length;i++){try{cli=await connect(state.room,i);bIdx=i;break}catch(e){}}
+  if(!cli){$('#hm').className='msg bad';$('#hm').textContent='Could not reach any relay server. This network may block it. Try a phone hotspot.';return}
+  H=state;H.b=bIdx;room=H.room;onMsg=hostMsg;LS.set('dk.host',H);setInterval(beat,2500);hostGo(H.ph==='setup'?'lobby':H.ph)};
+ $('#mk').onclick=()=>{SFX.whoosh();const code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
+  open({room:code,sel,secs,track:$('#trk').checked,ph:'setup',pi:0,end:0,pl:{},ans:{},res:null,ri:0})};
+ const rs=$('#rs');if(rs)rs.onclick=()=>open(sv)}
+const saveH=()=>LS.set('dk.host',H);
+function stateMsg(){const pl={};Object.entries(H.pl).forEach(([k,v])=>pl[k]=[v.n,v.s,H.ans[k]?1:0]);
+ return{ph:H.ph,pi:H.pi,n:H.sel.length,q:H.sel[H.pi],rem:H.ph==='answer'?Math.max(0,H.end-Date.now()):0,pl,res:H.ph==='reveal'||H.ph==='recap'?H.res:null,t:Date.now()}}
+const beat=()=>pub('st',stateMsg(),true);
+function hostMsg(sub,d){if(sub==='join'&&d.id&&typeof d.n==='string'){const nm=d.n.trim().slice(0,18)||'Player';const isNew=!H.pl[d.id];H.pl[d.id]={n:nm,s:H.pl[d.id]?.s||0};saveH();if(isNew){SFX.tap();if(H.ph==='lobby')drawLobby()}beat()}
+ if(sub==='ans'&&d.id&&H.pl[d.id]&&H.ph==='answer'&&d.pi===H.pi&&!H.ans[d.id]){H.ans[d.id]={v:String(d.v||'').slice(0,80),f:!!d.f};saveH();SFX.lock();const c=$('#cnt');if(c)c.textContent=Object.keys(H.ans).length;beat();
+  if(Object.keys(H.ans).length>=Object.keys(H.pl).length&&primary)later(()=>primary&&H.ph==='answer'&&primary(),800)}}
+function hostGo(ph){clearT();primary=null;H.ph=ph;saveH();beat();HS[ph]();setPhase(ph==='lobby'?'Room '+H.room:ph==='track'?'Finish the Track':ph==='final'?'Final':`Prompt ${H.pi+1} of ${H.sel.length}`);scrollTo(0,0)}
+const joinURL=()=>location.origin+location.pathname+'#j='+H.room+'.'+H.b;
+const HS={};
+function drawLobby(){const names=Object.values(H.pl).map(p=>p.n);$('#pc').textContent=names.length;$('#names').innerHTML=names.map(n=>`<span>${esc(n)}</span>`).join('')}
+HS.lobby=()=>{view.innerHTML=`<div class="lobby"><div class="panel qrbox"><div id="qr"></div></div><div class="panel" style="display:grid;gap:14px;align-content:start"><div class="qn">Scan to join</div><h1 style="font-size:clamp(40px,6vw,84px)">Room ${esc(H.room)}</h1><p class="mu" style="font-size:18px;overflow-wrap:anywhere">${esc(joinURL())}</p><div class="tnum"><span id="pc">0</span> <span style="font-size:.4em" class="mu">players in</span></div><div class="names" id="names"></div><div class="row"><button class="btn co" id="st">Start the game</button></div></div></div>`;
+ try{new QRCode($('#qr'),{text:joinURL(),width:560,height:560,colorDark:'#02060c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){$('#qr').textContent='QR library failed to load. Use the link.'}
+ drawLobby();const go=()=>{H.pi=0;hostGo('ready')};$('#st').onclick=go;primary=go};
+HS.ready=()=>{const p=pById(H.sel[H.pi]);H.ans={};H.res=null;saveH();
+ view.innerHTML=`<div class="ready"><div class="qn">Prompt ${H.pi+1} of ${H.sel.length}</div><h2 class="q">${p.q}</h2><div class="qh">${esc(p.h)}</div><div class="cd" id="cd">3</div></div>`;
+ let n=3;SFX.tick();const step=()=>{n--;if(n<=0){H.end=Date.now()+H.secs*1000;hostGo('answer');return}$('#cd').textContent=n;SFX.tick();later(step,900)};later(step,900)};
+HS.answer=()=>{const p=pById(H.sel[H.pi]);let fin=false,last=-1;
+ view.innerHTML=`<div class="qhead"><div class="row" style="justify-content:space-between"><span class="qn">Prompt ${H.pi+1} of ${H.sel.length} · answer on your phone</span><span class="tnum" id="tn"></span></div><h2 class="q">${p.q}</h2><div class="qh">${esc(p.h)}</div></div><div class="tbar" id="tb"><i id="tf"></i></div>
+ <div class="row" style="gap:24px"><div class="tnum"><span id="cnt">${Object.keys(H.ans).length}</span><span class="mu" style="font-size:.4em"> / ${Object.keys(H.pl).length} locked in</span></div><button class="btn co" id="pd">Pens down</button><button class="ghost" id="ad">+15s</button></div>
+ <p class="mu">Late? Scan the code: ${esc(joinURL())}</p>`;
+ const end=()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);SFX.buzz();scoreRoom();later(()=>hostGo('reveal'),600)};
+ const lp=()=>{const rem=Math.max(0,H.end-Date.now());const s=Math.ceil(rem/1000);$('#tf').style.transform=`scaleX(${rem/(H.secs*1000)})`;$('#tb').classList.toggle('low',rem<10000);if(s!==last){last=s;$('#tn').textContent=s;if(s<=10&&s>0)SFX.tick(s<=3)}if(rem<=0){end();return}raf=requestAnimationFrame(lp)};lp();
+ $('#pd').onclick=end;$('#ad').onclick=()=>{H.end+=15000;saveH();beat();SFX.tap()};primary=end};
+function scoreRoom(){const p=pById(H.sel[H.pi]);const R={};
+ Object.entries(H.ans).forEach(([id,a])=>{const m=match(p,a.v);let r={kind:m.kind,tier:m.tier??-1,name:m.e?m.e.name:'',eid:m.e?m.e.id:'',why:m.why||'',raw:a.v};if(m.kind==='spam'||m.kind==='blank')r.kind='spam';R[id]=r});
+ const g={};Object.entries(R).forEach(([id,r])=>{if(r.kind==='tier')(g[r.eid]=g[r.eid]||[]).push(id)});
+ Object.values(g).forEach(ids=>ids.forEach(id=>{const r=R[id];r.c=ids.length;r.tier=Math.max(0,r.tier-(ids.length-1))}));
+ Object.entries(R).forEach(([id,r])=>{r.pts=r.kind==='tier'?TIERS[r.tier].p:SIDE[r.kind].p;H.pl[id].s+=r.pts});
+ const groups={};Object.entries(R).forEach(([id,r])=>{const k=r.kind==='tier'?r.eid:r.kind+':'+norm(r.raw);(groups[k]=groups[k]||{r,ids:[]}).ids.push(id)});
+ H.groups=Object.values(groups).map(x=>({label:x.r.kind==='tier'||x.r.kind==='partial'?x.r.name:x.r.raw,kind:x.r.kind,tier:x.r.tier,pts:x.r.pts,why:x.r.why,ids:x.ids})).sort((a,b)=>a.pts-b.pts||b.ids.length-a.ids.length);
+ const nonScoring=H.groups.filter(x=>x.kind!=='tier'&&x.kind!=='partial');const scoring=H.groups.filter(x=>x.kind==='tier'||x.kind==='partial');
+ H.groups=(nonScoring.length?[{label:'Effort and misses',kind:'effort',tier:-1,pts:nonScoring.reduce((m,x)=>Math.max(m,x.pts),0),ids:nonScoring.flatMap(x=>x.ids),why:nonScoring.length+' answer'+(nonScoring.length>1?'s':'')+' not on the record',merged:true}]:[]).concat(scoring.slice(-8));
+ const cut=scoring.slice(0,-8);if(cut.length)H.groups.splice(nonScoring.length?1:0,0,{label:`${cut.length} more common answers`,kind:'tier',tier:Math.max(...cut.map(x=>x.tier)),pts:Math.max(...cut.map(x=>x.pts)),ids:cut.flatMap(x=>x.ids),merged:true});
+ H.res=R;H.ri=0;saveH()}
+HS.reveal=()=>{const G=H.groups[H.ri];if(!G){hostGo('recap');return}
+ const names=G.ids.map(id=>H.pl[id]?.n||'?');
+ view.innerHTML=`<div class="rv"><div class="col" id="col"></div><div class="rc"><div class="row" style="justify-content:space-between"><span class="qn">Answer ${H.ri+1} of ${H.groups.length}</span><div class="dots">${H.groups.map((x,i)=>`<i class="${i<H.ri?'on':i===H.ri?'now':''}"></i>`).join('')}</div></div>
+ <div class="ans">${esc(G.label||'No answer')}</div><div class="as">${G.merged?'':`<b>${G.ids.length}</b> ${G.ids.length===1?'person':'people'} said it${G.ids.length>1&&G.kind==='tier'?`, so it floats up ${G.ids.length-1} level${G.ids.length>2?'s':''}`:''}`}</div>
+ <div class="land" id="land"></div><div class="names" id="who" hidden>${names.slice(0,24).map(n=>`<span>${esc(n)}</span>`).join('')}${names.length>24?`<span>+${names.length-24}</span>`:''}</div>
+ <div class="hostbar"><button class="btn" id="nx" disabled>${H.ri<H.groups.length-1?'Next answer':'See the record'}</button><span class="mu"><kbd>Space</kbd> skips the dive, then continues</span></div></div></div>`;
+ pub('rv',{pi:H.pi,ri:H.ri,ids:G.ids,t:Date.now()});
+ const landF=()=>{const T=G.kind==='tier'?TIERS[G.tier]:SIDE[G.kind];$('#land').innerHTML=`<div class="tier" style="--c:${T.c}">${T.n}</div><div class="pts" style="--c:${T.c}">${G.merged?'up to ':''}+${G.pts} pts</div>${G.why?`<div class="why">${esc(G.why)}</div>`:G.kind==='tier'?`<div class="blurb">${T.b}</div>`:''}`;$('#who').hidden=false;
+  if(G.kind==='tier'){SFX.land(G.tier);if(G.tier===5&&!G.merged){$('#boomT').textContent=names.join(', ');$('#boom').hidden=false;SFX.fan()}}else SFX.small();$('#nx').disabled=false;primary=nx};
+ const nx=()=>{if(!$('#boom').hidden){$('#boom').hidden=true;return}H.ri++;saveH();if(H.ri>=H.groups.length)hostGo('recap');else HS.reveal()};$('#nx').onclick=nx;
+ drawColumn($('#col'),{c:'#5ff2d0'},G.kind==='tier'?G.tier:-1,landF,G.kind)};
+HS.recap=()=>{const p=pById(H.sel[H.pi]);const said=new Set(Object.values(H.res||{}).map(r=>r.eid));const miss=p.E.filter(e=>e.kind==='tier'&&e.tier>=4&&!said.has(e.id)).sort((a,b)=>b.tier-a.tier).slice(0,3);const last=H.pi>=H.sel.length-1;
+ view.innerHTML=`<div class="rcp"><div class="panel"><div class="qn">${esc(p.short)}: the record</div><p class="fact">${esc(p.fact)}</p><div class="mu" style="margin-top:12px;font-weight:700">Deepest answers nobody found</div><div class="miss">${miss.map(e=>`<div style="--c:${TIERS[e.tier].c}"><b>${esc(e.name)}</b><span>${TIERS[e.tier].n}</span></div>`).join('')}</div><div class="row" style="margin-top:18px"><button class="btn" id="nx">${last?'Final standings':'Next prompt'}</button></div></div>
+ <div class="panel"><div class="qn">Deepest divers</div>${board(8)}</div></div>`;
+ const nx=()=>{if(last)hostGo('final');else{H.pi++;hostGo('ready')}};$('#nx').onclick=nx;primary=nx};
+function board(n){const r=Object.entries(H.pl).sort((a,b)=>b[1].s-a[1].s).slice(0,n);const mx=Math.max(1,...r.map(x=>x[1].s));
+ return`<div class="lb">${r.map(([id,p],i)=>`<div><b>${i+1}</b><span>${esc(p.n)}</span><i style="width:${Math.max(4,p.s/mx*100)}%"></i><em>${p.s*10} ft</em></div>`).join('')||'<p class="mu">No players yet.</p>'}</div>`}
+HS.final=()=>{const r=Object.entries(H.pl).sort((a,b)=>b[1].s-a[1].s).slice(0,10);
+ view.innerHTML=`<div class="fin"><h2 style="font-size:clamp(34px,4vw,54px)">Final depth chart</h2><div id="fr" style="display:grid;gap:10px"></div><div class="row" id="fb" hidden>${H.track?'<button class="btn co" id="tr">Finish the Track</button>':''}<button class="btn dk" id="ng">Close room</button></div></div>`;
+ let k=r.length-1;const add=()=>{const [id,p]=r[k];const d=document.createElement('div');d.className='fr'+(k===0?' win':'');d.style.setProperty('--c',k===0?'#5ff2d0':'#93a9b8');d.innerHTML=`<b>#${k+1}</b><i></i><span>${esc(p.n)}</span><em>${p.s*10} ft</em>`;$('#fr').prepend(d);k--};
+ const fin=()=>{$('#fb').hidden=false;const tr=$('#tr');if(tr){tr.onclick=()=>hostGo('track');primary=()=>hostGo('track')}$('#ng').onclick=()=>{LS.set('dk.host',null);pub('st',{ph:'closed'},true);location.hash='';location.reload()}};
+ const show=()=>{if(k<0){fin();return}const w=k===0;add();w?SFX.fan():SFX.land(Math.min(4,r.length-k-1));later(show,k===0?1800:900)};
+ if(!r.length){fin();return}later(show,500);primary=()=>{clearT();while(k>=0)add();fin()}};
+const VERSE=['Nineteen sixty-five, Connecticut\'s ban fell through,','Griswold won the privacy fight, seven to two.','Seventy-three, Roe: Blackmun wrote the line,','trimesters split the pregnancy in thirds by design.','Ninety-two, Casey kept the core, changed the measure,','"undue burden" took the place of the trimester.','Twenty-two, Dobbs: fifteen weeks out of Mississippi,','six–three upheld it, five–four sent Roe to history.'];
+HS.track=()=>{view.innerHTML=`<div class="hero"><div class="panel"><div class="qn">Finish the Track · our verse</div><div class="verse">${VERSE.map(l=>`<span>${esc(l)}</span>`).join('')}</div></div>
+ <div class="panel" style="display:grid;gap:12px;align-content:start"><label class="l" for="af">Play your recording</label><input type="file" id="af" accept="audio/*" class="inp"><audio id="au" controls style="width:100%"></audio>
+ <details class="script"><summary>Host script</summary><p>"We wrote the opening of a track about these four cases. Listen for the years." [Play it.]</p><p>"Now you finish it. You get 90 seconds to write two lines with the people next to you. Line one: one accurate detail from any of the four cases. Line two: why it mattered. Rhymes earn creativity points."</p><p>"You can perform, or hand me your lines and I'll read them. Two points each for accuracy, significance, and creativity. Ninety seconds, go."</p><p>After each: "Accuracy, significance, creativity. That's [score] out of six."</p></details>
+ <div class="tbar" id="tb"><i id="tf"></i></div><div class="row"><span class="tnum" id="tn">90</span><button class="btn" id="g">Start 90 seconds</button></div>
+ <div class="mu">Rubric: 0–2 each for accuracy, significance, creativity.</div></div></div>`;
+ $('#af').onchange=e=>{const f=e.target.files[0];if(f)$('#au').src=URL.createObjectURL(f)};
+ const start=()=>{const end=Date.now()+90000;let last=-1;pub('st',{...stateMsg(),ph:'track',rem:90000},true);const lp=()=>{const rem=Math.max(0,end-Date.now());const s=Math.ceil(rem/1000);$('#tf').style.transform=`scaleX(${rem/90000})`;$('#tb').classList.toggle('low',rem<10000);if(s!==last){last=s;$('#tn').textContent=s;if(s<=10&&s>0)SFX.tick(s<=3)}if(rem<=0){SFX.buzz();return}raf=requestAnimationFrame(lp)};lp();primary=null};
+ $('#g').onclick=start;primary=start};
+
+/* =============== PLAYER =============== */
+let me=LS.get('dk.me')||{id:'p'+Math.random().toString(36).slice(2,10),n:''};LS.set('dk.me',me);
+let ST=null,lastAnsSent=null,localEnd=0,myAns={},shownRv='';
+function playerBoot(){const [code,b]=JOIN.split('.');room=(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);bIdx=Math.min(BROKERS.length-1,Math.max(0,+b||0));
+ document.body.classList.add('phone');
+ view.innerHTML=`<div class="pv"><div class="qn">Room ${esc(room)}</div><h2 class="q" style="font-size:36px">What should we call you?</h2><form id="jf" class="solo"><input class="inp" id="nm" maxlength="18" autocomplete="nickname" value="${esc(me.n)}" placeholder="Your name" aria-label="Your name"><button class="btn" id="jb">Join</button><div class="msg" id="jm"></div></form></div>`;
+ $('#jf').onsubmit=async e=>{e.preventDefault();const n=$('#nm').value.trim();if(!n){$('#jm').textContent='Type a name first.';return}me.n=n;LS.set('dk.me',me);$('#jb').disabled=true;$('#jm').textContent='Connecting…';
+  try{cli=await connect(room,bIdx)}catch(err){$('#jb').disabled=false;$('#jm').className='msg bad';$('#jm').textContent='Could not reach the game server. Try switching between Wi-Fi and cellular.';return}
+  onMsg=playerMsg;pub('join',{id:me.id,n:me.n});setInterval(()=>{pub('join',{id:me.id,n:me.n});if(ST&&ST.ph==='answer'&&myAns[ST.pi]&&!(ST.pl[me.id]||[])[2])pub('ans',{id:me.id,pi:ST.pi,v:myAns[ST.pi].v,f:myAns[ST.pi].f})},3000);
+  pView('wait')};
+ if(me.n&&h.get('auto')!=='0'){}}
+function playerMsg(sub,d){if(sub==='st'){const prev=ST;ST=d;if(d.ph==='answer')localEnd=Date.now()+d.rem;
+  if(d.ph==='closed'){pView('closed');return}
+  const key=d.ph+':'+d.pi;if(!prev||prev.ph+':'+prev.pi!==key){pView(d.ph)}else if(d.ph==='lobby'||d.ph==='setup'){pView('wait')}else if(d.ph==='answer'){const c=$('#ack');if(c&&(d.pl[me.id]||[])[2])c.textContent='Locked in. Watch the screen.'}}
+ if(sub==='rv'&&ST&&d.ids&&d.ids.includes(me.id)){const k=d.pi+':'+d.ri;if(shownRv!==k){shownRv=k;myReveal(d.pi)}}}
+function myRank(){if(!ST||!ST.pl)return'';const arr=Object.entries(ST.pl).sort((a,b)=>b[1][1]-a[1][1]);const i=arr.findIndex(x=>x[0]===me.id);return i<0?'':`#${i+1} of ${arr.length}`}
+function pView(ph){clearT();primary=null;const mine=ST&&ST.pl?ST.pl[me.id]:null;const sc=mine?mine[1]:0;
+ setPhase(`${me.n} · ${sc*10} ft`);
+ if(ph==='wait'||ph==='lobby'||ph==='setup'||!ST){view.innerHTML=`<div class="pv ready" style="min-height:60vh"><div class="qn">Room ${esc(room)}</div><h2 class="q" style="font-size:40px">You're in, ${esc(me.n)}.</h2><p class="mu">Watch the big screen. Prompts show up here.</p></div>`;return}
+ if(ph==='ready'){const p=pById(ST.q);view.innerHTML=`<div class="pv ready" style="min-height:60vh"><div class="qn">Prompt ${ST.pi+1} of ${ST.n}</div><h2 class="q" style="font-size:32px">${p.q}</h2><div class="cd">…</div></div>`;return}
+ if(ph==='answer'){const p=pById(ST.q);const done=myAns[ST.pi];
+  view.innerHTML=`<div class="pv"><div class="row" style="justify-content:space-between"><span class="qn">Prompt ${ST.pi+1} of ${ST.n}</span><span class="tnum" style="font-size:44px" id="tn"></span></div><h2 class="q" style="font-size:28px">${p.q}</h2><div class="tbar" id="tb"><i id="tf"></i></div>
+  ${done?`<div class="panel"><div class="mu">Your answer</div><div class="ans" style="font-size:36px">${esc(done.v)}</div><p class="msg" id="ack">${(ST.pl[me.id]||[])[2]?'Locked in. Watch the screen.':'Sending…'}</p></div>`:
+  `<form class="solo" id="af"><input class="inp" id="ai" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" aria-label="Your answer"><button class="btn" id="ab">Lock it in</button><div class="msg" id="am">Rarer is deeper. Wrong guesses bounce, so keep trying.</div><button class="ghost" id="any" type="button" hidden>Submit it anyway for 1 point</button></form>`}</div>`;
+  let last=-1;const lp=()=>{const rem=Math.max(0,localEnd-Date.now());const s=Math.ceil(rem/1000);const tf=$('#tf');if(!tf)return;tf.style.transform=`scaleX(${Math.min(1,rem/45000)})`;$('#tb').classList.toggle('low',rem<10000);if(s!==last){last=s;$('#tn').textContent=s}if(rem>0)raf=requestAnimationFrame(lp)};lp();
+  if(!done){const ai=$('#ai');ai.focus();let pending='';
+   const send=(v,f)=>{myAns[ST.pi]={v,f};SFX.lock();pub('ans',{id:me.id,pi:ST.pi,v,f});pView('answer')};
+   $('#af').onsubmit=e=>{e.preventDefault();const v=ai.value.trim();const r=match(p,v);const m=$('#am');
+    if(r.kind==='tier'||r.kind==='partial'){send(v,false);return}
+    SFX.bad();ai.classList.remove('shake');void ai.offsetWidth;ai.classList.add('shake');m.className='msg bad';
+    m.textContent=r.why?r.why:r.kind==='spam'||r.kind==='blank'?'That doesn\'t count. Try a real answer.':'Not on the record. Try another, or submit it anyway.';
+    $('#any').hidden=!(r.kind==='effort'||r.kind==='wrong');pending=v;ai.select()};
+   $('#any').onclick=()=>{if(pending)send(pending,true)}}
+  return}
+ if(ph==='reveal'){const r=ST.res&&ST.res[me.id];view.innerHTML=`<div class="pv ready" style="min-height:60vh"><div class="qn">Reveal</div><h2 class="q" style="font-size:34px">${r?'Watch for your answer…':'You didn\'t answer this one.'}</h2>${r?`<div class="ans" style="font-size:30px">${esc(r.raw)}</div>`:''}</div>`;return}
+ if(ph==='recap'){const r=ST.res&&ST.res[me.id];const T=r?(r.kind==='tier'?TIERS[r.tier]:SIDE[r.kind]):null;view.innerHTML=`<div class="pv ready" style="min-height:60vh"><div class="qn">${myRank()}</div>${T?`<div class="tier" style="--c:${T.c};font-size:44px">${T.n}</div><div class="pts" style="--c:${T.c}">+${r.pts}</div>`:''}<div class="tnum">${sc*10} ft</div><p class="mu">Next prompt soon.</p></div>`;return}
+ if(ph==='final'||ph==='track'){view.innerHTML=`<div class="pv ready" style="min-height:60vh"><div class="qn">Final</div><div class="tnum">${myRank()}</div><h2 class="q" style="font-size:36px">${sc*10} ft deep</h2><p class="mu">${ph==='track'?'Finish the Track: write two lines with the people next to you.':'Thanks for diving.'}</p></div>`;return}
+ if(ph==='closed'){view.innerHTML=`<div class="pv ready"><h2 class="q" style="font-size:36px">The room is closed.</h2></div>`}}
+function myReveal(pi){const r=ST.res&&ST.res[me.id];if(!r)return;
+ view.innerHTML=`<div class="pv"><div class="col" id="col" style="height:46vh;min-height:300px"></div><div class="ans" style="font-size:30px">${esc(r.raw)}</div>${r.c>1?`<span class="dup">${r.c} people said it</span>`:''}<div class="land" id="land"></div></div>`;
+ drawColumn($('#col'),{c:'#5ff2d0'},r.kind==='tier'?r.tier:-1,()=>{const T=r.kind==='tier'?TIERS[r.tier]:SIDE[r.kind];$('#land').innerHTML=`<div class="tier" style="--c:${T.c};font-size:44px">${T.n}</div><div class="pts" style="--c:${T.c}">+${r.pts} pts</div>${r.why?`<div class="why">${esc(r.why)}</div>`:''}`;r.kind==='tier'?SFX.land(r.tier):SFX.small();if(navigator.vibrate&&r.kind==='tier'&&r.tier>=3)try{navigator.vibrate([60,40,120])}catch(e){}},r.kind)}
+$('#boom').onclick=()=>{$('#boom').hidden=true};
+if(JOIN)playerBoot();else hostHome();
+window.__docket={P,match,norm,get H(){return H},get ST(){return ST}};
+
+}
+</script></body></html>
