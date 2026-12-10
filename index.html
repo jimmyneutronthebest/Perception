@@ -233,7 +233,7 @@ const TIERS=[
 const SIDE={partial:{n:'Partial credit',p:5,c:'#7fb1c9'},effort:{n:'Effort point',p:1,c:'#5f7f92'},blank:{n:'No answer',p:0,c:'#3d5566'},spam:{n:'Not an answer',p:0,c:'#3d5566'},wrong:{n:'Effort point',p:1,c:'#5f7f92'}};
 
 /* ---------- prompts. "Display=alias=alias" separated by | ---------- */
-const P=[
+const P0=[
 {id:'gris',short:'Griswold',q:'Name any detail from <i class="c">Griswold v. Connecticut</i> (1965).',h:'A person, a fact, the vote, a phrase from the opinions.',
 fact:'In 1965 the Court struck down Connecticut\'s 1879 ban on birth control 7–2, and Justice Douglas found a right to privacy in the "penumbras" of the Bill of Rights.',
 t:{h:'Birth control=contraception=contraceptives=the pill=birth control pills|Right to privacy=privacy|Married couples=marriage=married people=marital privacy',
@@ -249,7 +249,7 @@ wrong:[['Griswold=griswold v connecticut','That\'s the case name. Name a detail 
 fact:'In 1973 the Court ruled 7–2 that the 14th Amendment\'s due process clause protects a right to abortion, and it used a trimester framework to limit when states could regulate.',
 t:{h:'Legalized abortion=abortion=abortion rights=right to abortion=abortion legal|Jane Roe=jane roe pseudonym|Trimesters=trimester=trimester framework|Right to privacy=privacy',
 t:'Norma McCorvey=mccorvey|Texas=texas law',
-b:'Henry Wade|7–2=7 2|Harry Blackmun=blackmun|14th Amendment=14 amendment|Due process clause=due process|Viability|1973|Dallas=dallas county|First trimester=1 trimester|Second trimester=2 trimester|Third trimester=3 trimester',
+b:'Henry Wade|Dallas district attorney=district attorney=dallas da|Too vague=vague=law was vague|Only to save the mother\'s life=save the mothers life=mothers life|Dissent: no right to privacy for abortion=dissent|7–2=7 2|Harry Blackmun=blackmun|14th Amendment=14 amendment|Due process clause=due process|Viability|1973|Dallas=dallas county|First trimester=1 trimester|Second trimester=2 trimester|Third trimester=3 trimester',
 f:'Sarah Weddington=weddington|Linda Coffee|William Rehnquist=rehnquist|Byron White=white|"Raw judicial power"=raw judicial power=raw power|Argued twice=reargued=reargument=argued twice|Warren Burger=burger|Potter Stewart=stewart|Thurgood Marshall=marshall|William O. Douglas=douglas|William Brennan=brennan|Lewis Powell=powell|Class action|Strict scrutiny|Compelling state interest=compelling interest|Potential life=potentiality of human life|Doe v. Bolton=doe',
 s:'January 22, 1973=january 22|Jay Floyd=floyd|Robert Flowers|Mootness=moot|9th Amendment=9 amendment|James Hubert Hallford=hallford|Hippocratic Oath=hippocratic',
 n:'"Capable of repetition, yet evading review"=capable of repetition=evading review'},
@@ -272,12 +272,28 @@ fact:'On June 24, 2022 the Court voted 6–3 to uphold Mississippi\'s 15-week ba
 t:{h:'Overturned Roe=overturned=overruled roe=roe overturned=overturned roe v wade|Mississippi=mississippi law|Returned it to the states=states decide=back to the states=returned to states=states rights=state decides',
 t:'15 weeks=15 week ban=15 week|Samuel Alito=alito',
 b:'6–3=6 3|5–4=5 4|2022|Gestational Age Act=gestational age|Thomas Dobbs=thomas dobbs|Jackson Women\'s Health Organization=jackson womens health=jackson|"History and tradition"=history tradition=deeply rooted=deeply rooted in history|Overturned Casey=casey|John Roberts=roberts|Not in the Constitution=not mentioned in constitution=constitution doesnt mention abortion|14th Amendment=14 amendment|Due process|Viability|Clarence Thomas=thomas|Brett Kavanaugh=kavanaugh|Amy Coney Barrett=barrett|Neil Gorsuch=gorsuch|Stephen Breyer=breyer|Sonia Sotomayor=sotomayor|Elena Kagan=kagan|Dissent=dissenters',
-f:'Leaked draft=leak=leaked=draft leaked|Politico|June 24=june 24 2022|Thomas concurrence=reconsider griswold=griswold|Obergefell|Lawrence v. Texas=lawrence|"Egregiously wrong"=egregiously wrong|Stare decisis|Brown v. Board=brown|Plessy v. Ferguson=plessy|Roberts concurrence=roberts concurred|Kavanaugh concurrence=neutral|Joint dissent|Only clinic in Mississippi=only clinic|The Pink House=pink house|Washington v. Glucksberg=glucksberg|Trigger laws=trigger law|"Elected representatives"=elected representatives=return to the people',
-s:'Scott Stewart|Julie Rikelman=rikelman|Elizabeth Prelogar=prelogar|Argued December 1, 2021=december 1=2021=argued 2021|"A serious jolt"=serious jolt|Lynn Fitch=fitch|Passed in 2018=2018|State health officer=health officer|Fifth Circuit=5 circuit|Matthew Hale=hale|Workability',
+f:'Leaked draft=leak=leaked=draft leaked|Politico|June 24=june 24 2022|Thomas concurrence=reconsider griswold=griswold|Obergefell|Lawrence v. Texas=lawrence|"Egregiously wrong"=egregiously wrong|Stare decisis|Brown v. Board=brown|Plessy v. Ferguson=plessy|Roberts concurrence=roberts concurred|Kavanaugh concurrence=neutral|Joint dissent=breyer kagan sotomayor|"Nearly five decades of precedent"=five decades|"Freedom and equality for women"=freedom and equality|No federal right to abortion=no federal right=no constitutional right|Only clinic in Mississippi=only clinic|The Pink House=pink house|Washington v. Glucksberg=glucksberg|Trigger laws=trigger law|"Elected representatives"=elected representatives=return to the people',
+s:'13 states have total bans=13 states=total bans|28 states ban between 6 weeks and viability=28 states|10 states amended their constitutions=10 states=amended state constitutions|"Unnecessary to decide the case"=unnecessary to decide|Scott Stewart|Julie Rikelman=rikelman|Elizabeth Prelogar=prelogar|Argued December 1, 2021=december 1=2021=argued 2021|"A serious jolt"=serious jolt|Lynn Fitch=fitch|Passed in 2018=2018|State health officer=health officer|Fifth Circuit=5 circuit|Matthew Hale=hale|Workability',
 n:'"With sorrow… we dissent"=with sorrow=sorrow'},
 partial:[['6-week ban=6 week=6 weeks=heartbeat','Mississippi\'s law was 15 weeks. Six-week laws are other states\' laws.'],['Banned abortion=abortion banned=made abortion illegal=banned abortion nationwide','Dobbs didn\'t ban abortion itself. It returned the question to states and Congress.'],['Overturned Griswold','Only Thomas\'s concurrence called for revisiting Griswold. The majority said its ruling didn\'t touch it.']],
 wrong:[['Dobbs=dobbs v jackson','That\'s the case name. Thomas Dobbs, Mississippi\'s health officer, would count.'],['Ketanji Brown Jackson=ketanji','She was sworn in June 30, 2022, six days after Dobbs. The "Jackson" in the case is the clinic.'],['Ruth Bader Ginsburg=ginsburg=rbg','She died in 2020. Amy Coney Barrett took her seat before Dobbs.'],['Unanimous=9 0','The votes were 6–3 and 5–4.']]},
 
+
+{id:'vote',short:'The Dobbs vote',q:'Name a justice who voted to overturn <i class="c">Roe</i> in <i class="c">Dobbs</i>.',h:'Five did. One more voted only to uphold Mississippi\'s law.',
+fact:'Alito, Thomas, Gorsuch, Kavanaugh and Barrett voted 5–4 to overturn Roe; Roberts voted only to uphold Mississippi\'s law; Breyer, Sotomayor and Kagan dissented together.',
+t:{h:'Samuel Alito=alito',t:'Clarence Thomas=thomas',b:'Brett Kavanaugh=kavanaugh',f:'Amy Coney Barrett=barrett=coney barrett',s:'Neil Gorsuch=gorsuch'},
+partial:[['John Roberts=roberts','Roberts voted to uphold the 15-week law, but not to overturn Roe.']],
+wrong:[['Stephen Breyer=breyer|Sonia Sotomayor=sotomayor|Elena Kagan=kagan','Dissented, in a rare joint dissent.'],['Ruth Bader Ginsburg=ginsburg=rbg','She died in 2020, before Dobbs.'],['Ketanji Brown Jackson=ketanji','She joined six days after Dobbs.'],['Anthony Kennedy=kennedy','Retired in 2018. He helped keep Roe in Casey.']]},
+
+{id:'after',short:'After Dobbs',q:'Name something true about abortion law <b>after</b> <i class="c">Dobbs</i>.',h:'Federal, state, numbers, what changed.',
+fact:'After Dobbs there is no federal constitutional right to abortion, so each state sets its own rules, from total bans to protections voters wrote into state constitutions.',
+t:{h:'States decide=each state decides=states make their own rules=up to the states=back to the states',t:'No federal right=no federal constitutional right=no constitutional right',
+b:'Some states ban it=bans=states banned abortion|Some states protect it=protect|Roe overturned=roe gone=overturned roe',
+f:'13 states have total bans=13 states=total bans|Trigger laws=trigger law|Viability is about 24 weeks=24 weeks=viability',
+s:'28 states ban between 6 weeks and viability=28 states|6-week bans=6 week=6 weeks|Casey overturned too=casey',
+n:'10 states amended their constitutions=10 states=amended state constitutions=amended their constitutions'},
+partial:[['Abortion banned nationwide=banned everywhere=illegal everywhere=illegal nationwide','Dobbs left it to each state. It isn\'t banned nationwide.'],['Griswold overturned=birth control banned','Only Thomas suggested revisiting Griswold. It still stands.']],
+wrong:[]},
 {id:'ppl',short:'People',q:'Name a person connected to any of these four cases.',h:'Justices who sat on them, the parties, the lawyers who argued.',
 fact:'Justice Blackmun wrote Roe in 1973 and was still on the Court to help keep it in Casey in 1992.',
 t:{h:'Jane Roe=roe|Samuel Alito=alito',
@@ -322,6 +338,7 @@ n:'1970: Roe filed in Dallas federal court=1970'},
 partial:[['1967=1966=1964','Griswold was 1965.'],['1974','Roe was 1973.'],['1993=1991','Casey was 1992.'],['2023','Dobbs was 2022.']],
 wrong:[]}];
 
+const P=['roe','gris','casey','dobbs','vote','after','ppl','con','cases','yrs'].map(id=>P0.find(p=>p.id===id));
 /* ---------- matching ---------- */
 const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,fifteen:15,twenty:20,first:1,second:2,third:3,fourth:4,fifth:5,ninth:9,tenth:10,fourteenth:14};
 const STOP=new Set('the a an of to in on and v vs versus justice judge was is it that they by for with its s mr ms dr from this'.split(' '));
@@ -440,7 +457,9 @@ ppl:`<svg viewBox="0 0 240 160">${BG}<rect x="10" y="112" width="220" height="30
 con:`<svg viewBox="0 0 240 160">${BG}<path d="M58 30 H182 V128 H58 Z" fill="#f3e3bf" stroke="#02060c" stroke-width="3"/><rect x="48" y="22" width="144" height="14" rx="7" fill="#e2c88f" stroke="#02060c" stroke-width="3"/><rect x="48" y="122" width="144" height="14" rx="7" fill="#e2c88f" stroke="#02060c" stroke-width="3"/><text x="120" y="66" text-anchor="middle" fill="#6b3b12" font-family="Fraunces,serif" font-style="italic" font-size="22">We the People</text>${[78,90,102,112].map((y,i)=>`<rect x="72" y="${y}" width="${96-i*10}" height="4" rx="2" fill="#a58251"/>`).join('')}<text x="186" y="150" text-anchor="end" fill="#5ff2d0" font-family="Archivo" font-weight="900" font-size="22">XIV</text></svg>`,
 cases:`<svg viewBox="0 0 240 160">${BG}${[['#ff6b57',40,'381 U.S.'],['#5ff2d0',62,'410 U.S.'],['#ffd25e',84,'505 U.S.'],['#9b8cff',106,'597 U.S.']].map(([c,y,t],i)=>`<g transform="translate(${44+i*6} ${y})"><rect width="${146-i*8}" height="20" rx="4" fill="${c}" stroke="#02060c" stroke-width="2.5"/><text x="12" y="15" fill="#02060c" font-family="Archivo" font-weight="900" font-size="12">${t}</text></g>`).join('')}<rect x="30" y="128" width="180" height="8" rx="3" fill="#14506e"/></svg>`,
 yrs:`<svg viewBox="0 0 240 160">${BG}<path d="M18 92 H222" stroke="#f6ead0" stroke-width="4" stroke-linecap="round"/>${[[1965,'#ff6b57'],[1973,'#5ff2d0'],[1992,'#ffd25e'],[2022,'#9b8cff']].map(([y,c])=>{const x=18+(y-1960)/66*204;return`<circle cx="${x}" cy="92" r="9" fill="${c}" stroke="#02060c" stroke-width="2.5"/><text x="${x}" y="${y%2?72:122}" text-anchor="middle" fill="#f6ead0" font-family="Archivo" font-weight="900" font-size="15">${y}</text>`}).join('')}<text x="120" y="36" text-anchor="middle" fill="#93a9b8" font-family="Archivo" font-weight="800" font-size="14">57 YEARS ON THE RECORD</text></svg>`};
-const HINTS={gris:['the doctor at the clinic','the fine','what Justice Stewart called the law','the 1961 case that got tossed'],
+ART.vote=`<svg viewBox="0 0 240 160">${BG}${Array.from({length:9},(_,i)=>`<g transform="translate(${22+i*24.5} 60)"><rect x="-10" y="0" width="20" height="56" rx="6" fill="${i<5?'#5ff2d0':i===5?'#ffd25e':'#9b8cff'}" stroke="#02060c" stroke-width="2.5"/><text y="78" text-anchor="middle" fill="#f6ead0" font-family="Archivo" font-weight="900" font-size="15">${i<5?'✓':'⊘'}</text></g>`).join('')}<text x="120" y="40" text-anchor="middle" fill="#f6ead0" font-family="Archivo" font-weight="900" font-size="22">5 – 4</text></svg>`;
+ART.after=`<svg viewBox="0 0 240 160">${BG}${Array.from({length:50},(_,i)=>{const c=i%7===0?'#5ff2d0':i%5===0?'#ffd25e':i%3===0?'#ff6b57':'#14506e';return`<rect x="${20+(i%10)*20}" y="${30+Math.floor(i/10)*21}" width="16" height="17" rx="4" fill="${c}" stroke="#02060c" stroke-width="1.5"/>`}).join('')}<text x="120" y="150" text-anchor="middle" fill="#93a9b8" font-family="Archivo" font-weight="800" font-size="13">50 STATES · 50 SETS OF RULES</text></svg>`;
+const HINTS={vote:['who wrote the majority','the newest justice then','the three Trump appointees'],after:['how many states have total bans','what voters did in 10 states','about 24 weeks'],gris:['the doctor at the clinic','the fine','what Justice Stewart called the law','the 1961 case that got tossed'],
 roe:['the two lawyers','the Dallas DA','why it wasn\'t moot','the companion case'],
 casey:['teens and a judge','the one thing struck down','the three authors','what counts as an emergency'],
 dobbs:['the leak','who argued in court','how the dissent ended','the clinic\'s nickname'],
@@ -476,7 +495,7 @@ function hostHome(){const sv=LS.get('dk.host');
  <div class="cfg"><div class="panel"><label class="l">Prompts, in order</label><div id="plist"></div></div>
  <div class="panel"><label class="l">Answer time</label><div class="seg" id="secs">${[25,45,60].map(s=>`<button aria-pressed="${s===45}" data-s="${s}">${s}s</button>`).join('')}</div>
  <label class="chk"><input type="checkbox" id="trk" checked><span><b>Finish the Track</b> after the last prompt</span></label><p class="mu"><kbd>Space</kbd> runs every next step.</p></div></div>`;
- let sel=['gris','roe','casey','dobbs'],secs=45;
+ let sel=['roe','gris','casey','dobbs','vote','after'],secs=45;
  $('#plist').innerHTML=P.map(p=>`<label class="chk"><input type="checkbox" data-p="${p.id}" ${sel.includes(p.id)?'checked':''}><span><b>${esc(p.short)}</b> <span class="mu">${p.q.replace(/<[^>]+>/g,'')}</span></span></label>`).join('');
  $('#plist').querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{sel=P.map(p=>p.id).filter(id=>id===c.dataset.p?c.checked:sel.includes(id));if(!sel.length){sel=[c.dataset.p];c.checked=true}});
  $('#secs').querySelectorAll('button').forEach(b=>b.onclick=()=>{secs=+b.dataset.s;$('#secs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.tap()});
