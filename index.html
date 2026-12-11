@@ -85,6 +85,7 @@ label.l{display:block;font-weight:700;margin:0 0 8px}
 .solo .inp{font-size:24px;min-height:64px}
 .msg{min-height:26px;color:var(--mu)}
 .msg.bad{color:#ff9c8e}
+.dym{display:grid;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--sea);background:#0a2a2a;font-size:18px}.dym b{color:var(--sea)}.dymb{display:flex;gap:10px;flex-wrap:wrap}.dymb .btn{font-size:18px;padding:12px 18px;min-height:48px}
 .ready{display:grid;place-items:center;min-height:52vh;text-align:center;gap:14px}
 .ready .q{max-width:22ch}
 .cd{font:900 120px/1 Archivo;color:var(--sea);animation:pop .9s ease-out}
@@ -412,6 +413,21 @@ function match(p,raw){
  if(tierHits.length>=3&&hits[0].best<900){const low=tierHits.reduce((m,h)=>h.e.tier<m.e.tier?h:m);return{kind:'tier',e:low.e,tier:low.e.tier,sink:true}}
  const e=hits[0].e;return e.kind==='tier'?{kind:'tier',e,tier:e.tier}:{kind:e.kind,e,why:e.why}}
 const ptsOf=r=>r.kind==='tier'?TIERS[r.tier].p:SIDE[r.kind].p;
+/* ---------- did-you-mean: nearest right answer for near misses ---------- */
+const levF=(a,b)=>{const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let pr=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(pr[j]+1,c[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=c}return pr[n]};
+const simW=(x,y)=>1-levF(x,y)/Math.max(x.length,y.length);
+const DYM_SKIP=new Set('law laws court case cases right rights state states not no yes did said think because about women woman people abortion life body birth senate congress president government constitution decided decision federal freedom legal illegal liberal conservative murder voting vote voted religion moral morals choice baby babies family marriage church doctor doctors history'.split(' '));
+const pre=(x,y)=>{let i=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;return i};
+const isName=n=>/^[A-Z][^ ]*( [A-Z][^ ]*)+$/.test(n);
+function suggest(p,raw){const a=norm(raw);if(!a||a.length<3||MASH.has(a))return null;const at=a.split(' ');if(at.length===1&&DYM_SKIP.has(a))return null;let best=null;
+ for(const e of p.E){if(e.kind!=='tier')continue;
+  for(const al of e.al){if(al.length<4||/^\d+( \d+)*$/.test(al))continue;const lt=al.split(' ');let sc=0;
+   if(Math.abs(al.length-a.length)<=Math.max(4,al.length*.4)&&(at.length>1||lt.length>1||pre(a,al)>=2))sc=simW(a,al);
+   if(lt.length>=2&&lt.length<=at.length+1){const per=lt.map(t=>Math.max(...at.map(u=>/\d/.test(t)||/\d/.test(u)?(t===u?1:0):simW(t,u))));if(Math.min(...per)>=.6)sc=Math.max(sc,per.reduce((x,y)=>x+y,0)/per.length*.97)}
+   if(isName(e.name)&&lt.length<=3&&at.length<lt.length&&at.every(u=>u.length>=4&&!DYM_SKIP.has(u)&&lt.includes(u)))sc=Math.max(sc,.8);
+   if(sc>=(lt.length===1&&a.length>=6&&at.length===1?.66:.72)&&(!best||sc>best.sc))best={sc,e}}}
+ return best&&best.e.name.length<=80?best.e.name:null}
+
 
 /* ---------- sound ---------- */
 let AC=null,master=null,muted=false,vol=.7,rum=null;
@@ -695,12 +711,19 @@ function pView(ph){clearT();primary=null;const mine=ST&&ST.pl?ST.pl[me.id]:null;
  if(ph==='answer'){const p=pById(ST.q);const done=myAns[ST.pi];
   view.innerHTML=`<div class="pv"><div class="row" style="justify-content:space-between"><span class="qn">Prompt ${ST.pi+1} of ${ST.n}</span><span class="tnum" style="font-size:44px" id="tn"></span></div><div class="art" style="max-width:200px">${ART[p.id]}</div><h2 class="q" style="font-size:28px">${p.q}</h2><div class="tbar" id="tb"><i id="tf"></i></div><div class="hints" id="hn">${hintHTML(p.id,false)}</div>
   ${done?`<div class="panel"><div class="mu">Your answer</div><div class="ans" style="font-size:36px">${esc(done.v)}</div><p class="msg" id="ack">${(ST.pl[me.id]||[])[2]?'Locked in. Watch the screen.':'Sending…'}</p>${done.f?'<p class="mu">Not in the answer bank, so the AI judge will rule on it.</p>':''}</div>`:
-  `<form class="solo" id="af"><input class="inp" id="ai" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" aria-label="Your answer"><button class="btn" id="ab">Lock it in</button><div class="msg" id="am">Rarer is deeper. Answers not in the bank get judged by AI.</div><button class="ghost" id="any" type="button" hidden>Submit it anyway for 1 point</button></form>`}</div>`;
+  `<form class="solo" id="af"><input class="inp" id="ai" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" aria-label="Your answer"><button class="btn" id="ab">Lock it in</button><div class="msg" id="am">Rarer is deeper. Answers not in the bank get judged by AI.</div><div class="dym" id="dym" hidden><div>Did you mean <b id="dymT"></b>?</div><div class="dymb"><button class="btn" id="dymY" type="button">Yes, use that</button><button class="ghost" id="dymN" type="button">No, send mine</button></div></div><button class="ghost" id="any" type="button" hidden>Submit it anyway for 1 point</button></form>`}</div>`;
   let last=-1,hon=false;const tot=(ST.secs||45)*1000;const lp=()=>{const rem=Math.max(0,localEnd-Date.now());const s=Math.ceil(rem/1000);const tf=$('#tf');if(!tf)return;if(!hon&&rem<=tot/2){hon=true;const hn=$('#hn');if(hn)hn.innerHTML=hintHTML(p.id,true)}tf.style.transform=`scaleX(${Math.min(1,rem/tot)})`;$('#tb').classList.toggle('low',rem<10000);if(s!==last){last=s;$('#tn').textContent=s}if(rem>0)raf=requestAnimationFrame(lp)};lp();
   if(!done){const ai=$('#ai');ai.focus();let pending='';
    const send=(v,f)=>{myAns[ST.pi]={v,f};SFX.lock();pub('ans',{id:me.id,pi:ST.pi,v,f});pView('answer')};
-   $('#af').onsubmit=e=>{e.preventDefault();const v=ai.value.trim();const r=match(p,v);const m=$('#am');
-    if(r.kind==='tier'||r.kind==='partial'||r.kind==='effort'||r.kind==='wrong'){send(v,r.kind!=='tier'&&r.kind!=='partial');return}
+   const dymOff=()=>{const d=$('#dym');if(d)d.hidden=true};let asked='';
+    $('#dymY').onclick=()=>{const t=$('#dymT').textContent;ai.value=t;dymOff();const r2=match(p,t);send(t,r2.kind!=='tier'&&r2.kind!=='partial')};
+    $('#dymN').onclick=()=>{const v=asked;dymOff();const r2=match(p,v);if(r2.kind==='spam'||r2.kind==='blank'){$('#af').requestSubmit();return}send(v,true)};
+    ai.addEventListener('input',()=>{if(ai.value.trim()!==asked)dymOff()});
+    $('#af').onsubmit=e=>{e.preventDefault();const v=ai.value.trim();const r=match(p,v);const m=$('#am');
+    if(r.kind==='tier'||r.kind==='partial'){send(v,false);return}
+    if(v&&v!==asked){const sg=suggest(p,v);if(sg&&norm(sg)!==norm(v)){asked=v;$('#dymT').textContent=sg;$('#dym').hidden=false;$('#any').hidden=true;m.className='msg';m.textContent='Close. Pick one, or edit your answer.';SFX.tap&&SFX.tap();return}}
+    dymOff();
+    if(r.kind==='effort'||r.kind==='wrong'){send(v,true);return}
     SFX.bad();ai.classList.remove('shake');void ai.offsetWidth;ai.classList.add('shake');m.className='msg bad';
     m.textContent=r.why?r.why:r.kind==='spam'||r.kind==='blank'?'That doesn\'t count. Try a real answer.':'Not on the record. Try another, or submit it anyway.';
     $('#any').hidden=!(r.kind==='effort'||r.kind==='wrong');pending=v;ai.select()};
