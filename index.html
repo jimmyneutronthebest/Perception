@@ -48,6 +48,9 @@ kbd{font:700 13px/1 Archivo;background:#000;border-radius:5px;padding:3px 6px;co
 .ladder b{font-stretch:115%}
 .ladder em{font-style:normal;font-weight:800;color:var(--c)}
 .ladder span{color:var(--mu);font-size:14px;grid-column:2/4}
+.home{display:grid;gap:18px}
+@media(min-width:1200px){.home{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.95fr);align-items:start}.home .hero,.home .cfg{display:contents}.home h1{font-size:clamp(44px,3.6vw,68px)}.home .hero>.panel:first-child{grid-column:1;grid-row:1}.home .ladder{grid-column:3;grid-row:1/3}.home .cfg>.panel:first-child{grid-column:2;grid-row:1/3}.home .cfg>.panel:last-child{grid-column:1;grid-row:2}
+.home .ladder div{padding:7px 12px}.home .ladder span{font-size:13px}#plist .chk{padding:7px 0}#plist .chk span{font-size:15px;line-height:1.3}}
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .teams{display:grid;gap:8px}
 .tm{display:grid;grid-template-columns:18px minmax(0,1fr) 44px;gap:8px;align-items:center}
@@ -117,6 +120,23 @@ label.l{display:block;font-weight:700;margin:0 0 8px}
 .dots i{width:12px;height:12px;border-radius:50%;background:var(--ln)}
 .dots i.on{background:var(--sea)}
 .dots i.now{background:#fff}
+/* depth race leaderboard */
+.race{display:grid;gap:12px}
+.rc2{display:grid;grid-template-columns:84px 1fr;gap:10px}
+.scale{position:relative}.scale span{position:absolute;right:4px;transform:translateY(-50%);color:var(--mu);font-weight:800;font-size:15px;white-space:nowrap}
+.track{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--ln);background:linear-gradient(#17698d,#0a2c45 30%,#030812)}
+.track .ln{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.14)}
+.rl{position:absolute;top:0;bottom:0;transition:left .9s cubic-bezier(.5,0,.2,1)}
+.rl::before{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:2px solid rgba(255,255,255,.07)}
+.rl .rk{position:absolute;top:4px;left:0;right:0;text-align:center;font:900 18px/1 Archivo;color:var(--mu);z-index:1}
+.rl.lead .rk{color:#5ff2d0}
+.pd{position:absolute;left:2px;right:2px;transform:translateY(-50%);transition:top 1.3s cubic-bezier(.45,0,.2,1);display:grid;justify-items:center;gap:3px;z-index:2}
+.pd b{display:block;max-width:100%;padding:6px 12px;border-radius:999px;background:var(--pc);color:#02060c;font:900 var(--fs,20px)/1.1 Archivo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 0 3px rgba(2,6,12,.65),0 0 18px var(--pc)}
+.pd em{font-style:normal;font-weight:900;font-size:calc(var(--fs,20px)*.78);color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
+.pd small{color:#5ff2d0;font-weight:900;font-size:calc(var(--fs,20px)*.7);white-space:nowrap;text-shadow:0 1px 3px #000}
+.rl.lead .pd b{box-shadow:0 0 0 3px #fff,0 0 30px var(--pc)}
+.track.vt .pd b{writing-mode:vertical-rl;transform:rotate(180deg);padding:12px 5px;max-height:9.5em;max-width:none}
+.track.vt .pd em,.track.vt .pd small{font-size:calc(var(--fs,20px)*.62)}
 /* recap + lanes */
 .rcp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(14px,2vw,28px)}
 .fact{font:500 clamp(22px,2.4vw,32px)/1.3 Fraunces,Georgia,serif}
@@ -224,17 +244,18 @@ body.phone .snd input{width:70px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pcol=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return`hsl(${h%360},85%,66%)`};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const view=$('#view');
 /* ---------- tiers ---------- */
 const TIERS=[
- {k:'h',n:'Headline',p:10,c:'#b9c9d2',e:'⬜',b:'Half the room said it.'},
- {k:'t',n:'Talking Point',p:15,c:'#a29bff',e:'🟪',b:'Sounds deep. Everyone thought so.'},
- {k:'b',n:'Brief',p:30,c:'#4fdca9',e:'🟩',b:'You did the reading.'},
- {k:'f',n:'Footnote',p:60,c:'#ffd25e',e:'🟨',b:'You read the fine print.'},
- {k:'s',n:'Sealed Record',p:85,c:'#ff9447',e:'🟧',b:'Pulled from the archive.'},
+ {k:'h',n:'Headline',p:40,c:'#b9c9d2',e:'⬜',b:'Half the room said it.'},
+ {k:'t',n:'Talking Point',p:50,c:'#a29bff',e:'🟪',b:'Sounds deep. Everyone thought so.'},
+ {k:'b',n:'Brief',p:60,c:'#4fdca9',e:'🟩',b:'You did the reading.'},
+ {k:'f',n:'Footnote',p:75,c:'#ffd25e',e:'🟨',b:'You read the fine print.'},
+ {k:'s',n:'Sealed Record',p:90,c:'#ff9447',e:'🟧',b:'Pulled from the archive.'},
  {k:'n',n:'One in Nine',p:100,c:'#ff5c8a',e:'🟥',b:'Nine justices. One of you.'}];
-const SIDE={partial:{n:'Partial credit',p:5,c:'#7fb1c9'},effort:{n:'Effort point',p:1,c:'#5f7f92'},blank:{n:'No answer',p:0,c:'#3d5566'},spam:{n:'Not an answer',p:0,c:'#3d5566'},wrong:{n:'Effort point',p:1,c:'#5f7f92'}};
+const SIDE={partial:{n:'Partial credit',p:30,c:'#7fb1c9'},effort:{n:'Effort point',p:15,c:'#5f7f92'},blank:{n:'No answer',p:0,c:'#3d5566'},spam:{n:'Not an answer',p:0,c:'#3d5566'},wrong:{n:'Effort point',p:15,c:'#5f7f92'}};
 
 /* ---------- prompts. "Display=alias=alias" separated by | ---------- */
 const P0=[
@@ -585,6 +606,9 @@ function drawColumn(box,t,target,done,kind){cancelAnimationFrame(raf);
   cx.textAlign='center';cx.fillStyle='#ffffff';cx.font=F(900,Math.round(32*Math.max(.85,SM)));cx.fillText(f+' ft',W/2,50);cx.font=F(800,14);cx.fillStyle=zc;cx.fillText(z<0?'Surface':TIERS[z].n,W/2,68);cx.restore();
   const gx=W-18,gy0=92,gh=Math.min(H-130,300);cx.save();for(let k=0;k<6;k++){cx.fillStyle=rgba(TIERS[k].c,k===z?.95:.35);cx.fillRect(gx-4,gy0+gh*k/6+1,8,gh/6-2)}const pip=gy0+gh*cl(y/DEEP);cx.fillStyle='#ffffff';cx.beginPath();cx.moveTo(gx-10,pip);cx.lineTo(gx-20,pip-7);cx.lineTo(gx-20,pip+7);cx.fill();cx.restore();
   /* banner */
+  if(t.names&&t.names.length){const ns=t.names,cap=W<520?6:12,sh=ns.slice(0,cap),ex=ns.length-sh.length,fs=Math.round(Math.max(15,20*Math.max(.8,SM))),gap=fs+16,rows=Math.ceil((sh.length+(ex?1:0))/2),y0=my-(rows-1)*gap/2,off=52*Math.max(.85,SM);cx.save();cx.font=F(900,fs);cx.textBaseline='middle';
+   const pill=(txt,i,col)=>{const side=i%2?1:-1,row=Math.floor(i/2),py=y0+row*gap+Math.sin(wob*1.7+i)*2.5,tw=Math.min(cx.measureText(txt).width,W*.5-off-34),pw=tw+40,px=side>0?mx+off:mx-off-pw;cx.fillStyle='rgba(2,6,12,.55)';cx.beginPath();cx.roundRect?cx.roundRect(px-3,py-fs/2-10,pw+6,fs+20,(fs+20)/2):cx.rect(px-3,py-fs/2-10,pw+6,fs+20);cx.fill();cx.fillStyle=col;cx.beginPath();cx.roundRect?cx.roundRect(px,py-fs/2-7,pw,fs+14,(fs+14)/2):cx.rect(px,py-fs/2-7,pw,fs+14);cx.fill();cx.fillStyle='#02060c';cx.beginPath();cx.arc(px+14,py,6,0,6.28);cx.fill();cx.save();cx.beginPath();cx.rect(px+26,py-fs,tw+2,fs*2);cx.clip();cx.fillText(txt,px+26,py+1);cx.restore()};
+   sh.forEach((n,i)=>pill(n,i,pcol(n)));if(ex)pill('+'+ex+' more',sh.length,'#93a9b8');cx.restore()}
   if(ban){const k=(performance.now()-ban.t0)/900;if(k>=1)ban=null;else{const a=k<.15?k/.15:k>.7?1-(k-.7)/.3:1,dx=k<.15?(1-k/.15)*-40:k>.7?(k-.7)/.3*40:0;cx.save();cx.globalAlpha=a;cx.fillStyle='rgba(2,6,12,.6)';cx.fillRect(0,H*.76-42,W,84);cx.textAlign='center';cx.fillStyle=ban.c;cx.font=F(900,Math.round(40*Math.max(.75,SM)));cx.shadowColor=ban.c;cx.shadowBlur=18;cx.fillText(ban.txt,W/2+dx,H*.76+14);cx.restore()}}
  };
  /* ---------- motion plan (keyframes, eased between) ---------- */
@@ -667,13 +691,13 @@ const JOIN=h.get('j');
 /* =============== HOST =============== */
 let H=null;
 function hostHome(){const sv=LS.get('dk.host');
- view.innerHTML=`<div class="hero"><div class="panel"><h1>Dive deep into the record.</h1>
+ view.innerHTML=`<div class="home"><div class="hero"><div class="panel"><h1>Dive deep into the record.</h1>
  <p>Four cases on the right to privacy: <i class="c">Griswold</i>, <i class="c">Roe</i>, <i class="c">Casey</i> and <i class="c">Dobbs</i>. Everyone plays on their phone. Every prompt has dozens of right answers, and the rarer yours is, the deeper it sinks. If other people in the room said the same thing, it floats up.</p>
  <div class="row"><button class="btn" id="mk">Open a room</button>${sv&&sv.room?`<button class="btn dk" id="rs">Resume room ${esc(sv.room)}</button>`:''}</div><p class="msg" id="hm"></p></div>
- <div class="panel ladder">${TIERS.map(t=>`<div style="--c:${t.c}"><i></i><b>${t.n}</b><em>${t.p}</em><span>${t.b}</span></div>`).join('')}<div style="--c:#7fb1c9"><i></i><b>Partial credit</b><em>5</em><span>Close, but a detail is off.</span></div><div style="--c:#5f7f92"><i></i><b>Effort point</b><em>1</em><span>A real attempt the record doesn't have.</span></div></div></div>
+ <div class="panel ladder">${TIERS.map(t=>`<div style="--c:${t.c}"><i></i><b>${t.n}</b><em>${t.p}</em><span>${t.b}</span></div>`).join('')}<div style="--c:#7fb1c9"><i></i><b>Partial credit</b><em>${SIDE.partial.p}</em><span>Close, but a detail is off.</span></div><div style="--c:#5f7f92"><i></i><b>Effort point</b><em>${SIDE.effort.p}</em><span>A real attempt the record doesn't have.</span></div></div></div>
  <div class="cfg"><div class="panel"><label class="l">Prompts, in order</label><div id="plist"></div></div>
  <div class="panel"><label class="l">Answer time</label><div class="seg" id="secs">${[25,45,60].map(s=>`<button aria-pressed="${s===45}" data-s="${s}">${s}s</button>`).join('')}</div>
- <label class="chk"><input type="checkbox" id="trk" checked><span><b>Finish the Track</b> after the last prompt</span></label><p class="mu"><kbd>Space</kbd> runs every next step.</p></div></div>`;
+ <label class="chk"><input type="checkbox" id="trk" checked><span><b>Finish the Track</b> after the last prompt</span></label><p class="mu"><kbd>Space</kbd> runs every next step.</p></div></div></div>`;
  let sel=['mcd','roeWhy','link','dobbsWhy','dobbsWhen'],secs=45;
  $('#plist').innerHTML=P.map(p=>`<label class="chk"><input type="checkbox" data-p="${p.id}" ${sel.includes(p.id)?'checked':''}><span><b>${esc(p.short)}</b> <span class="mu">${p.q.replace(/<[^>]+>/g,'')}</span></span></label>`).join('');
  $('#plist').querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{sel=P.map(p=>p.id).filter(id=>id===c.dataset.p?c.checked:sel.includes(id));if(!sel.length){sel=[c.dataset.p];c.checked=true}});
@@ -689,7 +713,7 @@ const saveH=()=>LS.set('dk.host',H);
 function stateMsg(){const pl={};Object.entries(H.pl).forEach(([k,v])=>pl[k]=[v.n,v.s,H.ans[k]?1:0,v.p??v.s]);
  return{ph:H.ph,pi:H.pi,n:H.sel.length,q:H.sel[H.pi],rem:H.ph==='answer'?Math.max(0,H.end-Date.now()):0,pl,res:H.ph==='reveal'||H.ph==='recap'||H.ph==='board'?H.res:null,secs:H.secs,t:Date.now()}}
 const beat=()=>pub('st',stateMsg(),true);
-function hostMsg(sub,d){if(sub==='join'&&d.id&&typeof d.n==='string'){const nm=d.n.trim().slice(0,18)||'Player';const isNew=!H.pl[d.id];H.pl[d.id]={n:nm,s:H.pl[d.id]?.s||0};saveH();if(isNew){SFX.tap();if(H.ph==='lobby')drawLobby()}beat()}
+function hostMsg(sub,d){if(sub==='join'&&d.id&&typeof d.n==='string'){const nm=d.n.trim().slice(0,18)||'Player';const isNew=!H.pl[d.id];H.pl[d.id]={...(H.pl[d.id]||{}),n:nm,s:H.pl[d.id]?.s||0};saveH();if(isNew){SFX.tap();if(H.ph==='lobby')drawLobby()}beat()}
  if(sub==='ans'&&d.id&&H.pl[d.id]&&H.ph==='answer'&&d.pi===H.pi&&!H.ans[d.id]){H.ans[d.id]={v:String(d.v||'').slice(0,80),f:!!d.f};saveH();SFX.lock();const c=$('#cnt');if(c)c.textContent=Object.keys(H.ans).length;beat();
   if(Object.keys(H.ans).length>=Object.keys(H.pl).length&&primary)later(()=>primary&&H.ph==='answer'&&primary(),800)}}
 function hostGo(ph){clearT();primary=null;H.ph=ph;saveH();beat();HS[ph]();setPhase(ph==='lobby'?'Room '+H.room:ph==='track'?'Finish the Track':ph==='final'?'Final':ph==='board'?'Leaderboard':`Prompt ${H.pi+1} of ${H.sel.length}`);scrollTo(0,0)}
@@ -712,8 +736,8 @@ HS.answer=()=>{const p=pById(H.sel[H.pi]);let fin=false,last=-1;
 
 /* ---------- answer review (off-bank answers) ---------- */
 async function aiJudge(p,list){const q=p.q.replace(/<[^>]+>/g,'');
- const sys='You judge answers in a classroom AP Government game about four Supreme Court cases: Griswold v. Connecticut (1965), Roe v. Wade (1973), Planned Parenthood v. Casey (1992), and Dobbs v. Jackson Women\'s Health Organization (2022). Judge only factual accuracy and relevance to the prompt. Reasoning answers (why, when, under what conditions) count when they correctly describe what the Court or a justice held. Accept typos, abbreviations and paraphrases. Opinions, jokes and political statements are wrong. Reply with only a JSON array.';
- const usr=`Prompt: ${q}\nBackground: ${p.fact}\nAnswers: ${JSON.stringify(list)}\nFor each answer return {"a": the answer exactly as given, "verdict": "correct" or "partial" or "wrong", "obscurity": 0-4 where 0 means the first idea most students would have and 4 means a sharp, specific point that still follows from the cases, "note": a reason under 15 words}.`;
+ const sys='You judge answers in a classroom AP Government game about four Supreme Court cases: Griswold v. Connecticut (1965), Roe v. Wade (1973), Planned Parenthood v. Casey (1992), and Dobbs v. Jackson Women\'s Health Organization (2022). Grade generously: this is a game for high school students and it should feel rewarding. Mark an answer correct whenever its main idea is right for the prompt, even if it is short, vague, informal, incomplete or worded badly; you do not need every detail. Reasoning answers (why, when, under what conditions) are correct when they point at what the Court or a justice actually held or argued. Accept typos, abbreviations, slang and paraphrases. Use partial only when the answer is about the right case but gets its main point wrong, or mixes a right idea with a clear factual error. Use wrong only for answers that are unrelated, factually false, jokes, or pure opinion or political statements. Reply with only a JSON array.';
+ const usr=`Prompt: ${q}\nBackground: ${p.fact}\nAnswers: ${JSON.stringify(list)}\nFor each answer return {"a": the answer exactly as given, "verdict": "correct" or "partial" or "wrong", "obscurity": 0-4 where 0 means the first idea most students would have, 2 means a solid specific point, and 4 means something few students would think of; when unsure between two levels, pick the higher one, "note": a reason under 15 words}.`;
  const call=async()=>{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
   try{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:sys},{role:'user',content:usr}],temperature:0.2,private:true}),signal:ctl.signal});
    if(r.status===402||r.status===429){return{retry:+(r.headers.get('Retry-After')||8)}}
@@ -723,7 +747,7 @@ async function aiJudge(p,list){const q=p.q.replace(/<[^>]+>/g,'');
  if(!Array.isArray(out))list.forEach(a=>map[norm(a)]={v:'down',o:0,n:''});
  return map}
 function scoreRoom(){const p=pById(H.sel[H.pi]);const R={};Object.values(H.pl).forEach(v=>v.p=v.s);
- Object.entries(H.ans).forEach(([id,a])=>{const m=match(p,a.v);let r={kind:m.kind,tier:m.tier??-1,name:m.e?m.e.name:'',eid:m.e?m.e.id:'',why:m.why||'',raw:a.v};const J=m.kind==='effort'&&H.ai?H.ai[norm(a.v)]:null;if(J){if(J.v==='correct'){r={kind:'tier',tier:J.o,name:a.v,eid:'ai:'+norm(a.v),why:'The Court ruled: '+J.n,raw:a.v,ai:1}}else if(J.v==='partial'){r={kind:'partial',tier:-1,name:a.v,eid:'',why:'The Court ruled: '+J.n,raw:a.v,ai:1}}else if(J.v==='down'){r.why='The Court couldn\'t rule on this one, so it got the effort point.'}else{r.why='The Court ruled: '+(J.n||'not accurate for this prompt.')}}if(m.kind==='spam'||m.kind==='blank')r.kind='spam';R[id]=r});
+ Object.entries(H.ans).forEach(([id,a])=>{const m=match(p,a.v);let r={kind:m.kind,tier:m.tier??-1,name:m.e?m.e.name:'',eid:m.e?m.e.id:'',why:m.why||'',raw:a.v};const J=m.kind==='effort'&&H.ai?H.ai[norm(a.v)]:null;if(J){if(J.v==='correct'){r={kind:'tier',tier:J.o,name:a.v,eid:'ai:'+norm(a.v),why:'The Court ruled: '+J.n,raw:a.v,ai:1}}else if(J.v==='partial'){r={kind:'partial',tier:-1,name:a.v,eid:'',why:'The Court ruled: '+J.n,raw:a.v,ai:1}}else if(J.v==='down'){r={kind:'partial',tier:-1,name:a.v,eid:'',why:'The Court couldn\'t reach a ruling, so it counts as partial credit.',raw:a.v}}else{r.why='The Court ruled: '+(J.n||'not accurate for this prompt.')}}if(m.kind==='spam'||m.kind==='blank')r.kind='spam';R[id]=r});
  const g={};Object.entries(R).forEach(([id,r])=>{if(r.kind==='tier')(g[r.eid]=g[r.eid]||[]).push(id)});
  Object.values(g).forEach(ids=>ids.forEach(id=>{const r=R[id];r.c=ids.length;r.tier=p.flat?r.tier:Math.max(0,r.tier-(ids.length-1))}));
  Object.entries(R).forEach(([id,r])=>{r.pts=r.kind==='tier'?TIERS[r.tier].p:SIDE[r.kind].p;H.pl[id].s+=r.pts});
@@ -743,19 +767,22 @@ HS.reveal=()=>{const G=H.groups[H.ri];if(!G){hostGo('recap');return}
  const landF=()=>{const T=G.kind==='tier'?TIERS[G.tier]:SIDE[G.kind];$('#land').innerHTML=`<div class="tier" style="--c:${T.c}">${T.n}</div><div class="pts" style="--c:${T.c}">${G.merged?'up to ':''}+${G.pts} pts</div>${G.why?`<div class="why">${esc(G.why)}</div>`:G.kind==='tier'?`<div class="blurb">${T.b}</div>`:''}`;$('#who').hidden=false;
   if(G.kind==='tier'){SFX.land(G.tier);if(G.tier===5&&!G.merged){$('#boomT').textContent=names.join(', ');$('#boom').hidden=false;SFX.fan();confetti()}}else SFX.small();$('#nx').disabled=false;primary=nx};
  const nx=()=>{if(!$('#boom').hidden){$('#boom').hidden=true;return}H.ri++;saveH();if(H.ri>=H.groups.length)hostGo('recap');else HS.reveal()};$('#nx').onclick=nx;
- drawColumn($('#col'),{c:'#5ff2d0'},G.kind==='tier'?G.tier:-1,landF,G.kind)};
+ drawColumn($('#col'),{c:'#5ff2d0',names},G.kind==='tier'?G.tier:-1,landF,G.kind)};
 HS.recap=()=>{const p=pById(H.sel[H.pi]);const said=new Set(Object.values(H.res||{}).map(r=>r.eid));const miss=p.E.filter(e=>e.kind==='tier'&&e.tier>=4&&!said.has(e.id)).sort((a,b)=>b.tier-a.tier).slice(0,3);const last=H.pi>=H.sel.length-1;
  view.innerHTML=`<div class="rcp"><div class="panel"><div class="qn">${esc(p.short)}: the record</div><p class="fact">${esc(p.fact)}</p><div class="mu" style="margin-top:12px;font-weight:700">Deepest answers nobody found</div><div class="miss">${miss.map(e=>`<div style="--c:${TIERS[e.tier].c}"><b>${esc(e.name)}</b><span>${TIERS[e.tier].n}</span></div>`).join('')}</div><div class="row" style="margin-top:18px"><button class="btn" id="nx">Leaderboard</button></div></div>
  <div class="panel" style="display:grid;place-items:center"><div class="art" style="max-width:420px">${ART[p.id]}</div></div></div>`;
  const nx=()=>hostGo('board');$('#nx').onclick=nx;primary=nx};
 
-HS.board=()=>{const last=H.pi>=H.sel.length-1;const all=Object.entries(H.pl);const top=all.sort((a,b)=>b[1].s-a[1].s).slice(0,10);const before=[...top].sort((a,b)=>(b[1].p??0)-(a[1].p??0));const mx=Math.max(1,...top.map(x=>x[1].s));const RH=66;
- view.innerHTML=`<div class="fin" style="max-width:1000px"><div class="row" style="justify-content:space-between"><h2 style="font-size:clamp(34px,4vw,56px)">Leaderboard</h2><span class="qn">After prompt ${H.pi+1} of ${H.sel.length}</span></div><div class="kb" id="kb" style="height:${top.length*RH}px">${before.map(([id,p],i)=>`<div class="kr" id="k${id}" style="top:${i*RH}px"><div class="bar" style="width:${Math.max(3,(p.p??0)/mx*100)}%"></div><b>${i+1}</b><span>${esc(p.n)}<small>${p.s-(p.p??0)?'+'+(p.s-(p.p??0)):''}</small></span><em data-v="${p.p??0}">${(p.p??0)*10} ft</em></div>`).join('')}</div>
+HS.board=()=>{const last=H.pi>=H.sel.length-1;const all=Object.entries(H.pl).sort((a,b)=>b[1].s-a[1].s);const CAP=30,sh=all.slice(0,CAP),more=all.length-sh.length,N=sh.length;
+ const before=[...sh].sort((a,b)=>(b[1].p??0)-(a[1].p??0));const mx=Math.max(1,...sh.map(x=>x[1].s));const pct=v=>6+86*v/mx;
+ view.innerHTML=`<div class="race"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="font-size:clamp(34px,3.4vw,56px)">Leaderboard: the dive</h2><span class="qn">After prompt ${H.pi+1} of ${H.sel.length}${more?` · top ${CAP} of ${all.length} shown`:''}</span></div>
+ <div class="rc2"><div class="scale" id="sc">${[0,.25,.5,.75,1].map(k=>`<span style="top:${pct(k*mx)}%">${Math.round(k*mx)*10} ft</span>`).join('')}</div><div class="track" id="tk">${[0,.25,.5,.75,1].map(k=>`<i class="ln" style="top:${pct(k*mx)}%"></i>`).join('')}${before.map(([id,p],i)=>{const g=p.s-(p.p??0);return`<div class="rl" id="k${id}" style="left:${i*100/N}%;width:${100/N}%"><span class="rk">#${i+1}</span><div class="pd" style="top:${pct(p.p??0)}%;--pc:${pcol(p.n)}"><b title="${esc(p.n)}">${esc(p.n)}</b><em data-v="${p.p??0}">${(p.p??0)*10} ft</em>${g?`<small>+${g*10} ft</small>`:''}</div></div>`}).join('')}</div></div>
  <div class="row" id="kbb" hidden><button class="btn" id="nx">${last?'Final standings':'Next prompt'}</button></div></div>`;
- if(!top.length){$('#kbb').hidden=false}
- later(()=>{top.forEach(([id,p])=>{const r=$('#k'+id);r.querySelector('.bar').style.width=Math.max(3,p.s/mx*100)+'%';const em=r.querySelector('em');const a=p.p??0,b=p.s,t0=performance.now();const tw=now=>{const k=Math.min(1,(now-t0)/1100);em.textContent=Math.round((a+(b-a)*k))*10+' ft';if(k<1)requestAnimationFrame(tw)};requestAnimationFrame(tw)});SFX.whoosh()},500);
- later(()=>{top.forEach(([id],i)=>{const r=$('#k'+id);r.style.top=i*RH+'px';r.querySelector('b').textContent=i+1;r.classList.toggle('top',i===0)});SFX.land(3)},1800);
- later(()=>{$('#kbb').hidden=false},2700);
+ const tk=$('#tk');const fit=()=>{const hgt=Math.max(320,innerHeight-tk.getBoundingClientRect().top-112);tk.style.height=hgt+'px';$('#sc').style.height=hgt+'px';const lw=tk.clientWidth/Math.max(1,N);tk.classList.toggle('vt',lw<110);tk.style.setProperty('--fs',Math.round(Math.max(14,Math.min(24,lw<110?Math.min(lw*.36,22):lw/7)))+'px')};fit();
+ if(!N){$('#kbb').hidden=false}
+ later(()=>{sh.forEach(([id,p])=>{const r=$('#k'+id),d=r.querySelector('.pd');d.style.top=pct(p.s)+'%';const em=d.querySelector('em');const a=p.p??0,b=p.s,t0=performance.now();const tw=now=>{const k=Math.min(1,(now-t0)/1300);em.textContent=Math.round(a+(b-a)*k)*10+' ft';if(k<1)requestAnimationFrame(tw)};requestAnimationFrame(tw)});SFX.whoosh()},500);
+ later(()=>{sh.forEach(([id],i)=>{const r=$('#k'+id);r.style.left=i*100/N+'%';r.querySelector('.rk').textContent='#'+(i+1);r.classList.toggle('lead',i===0)});SFX.land(3)},2000);
+ later(()=>{$('#kbb').hidden=false},2900);
  const nx=()=>{if(last)hostGo('final');else{H.pi++;hostGo('ready')}};setTimeout(()=>{const b=$('#nx');if(b)b.onclick=nx},0);primary=nx};
 function board(n){const r=Object.entries(H.pl).sort((a,b)=>b[1].s-a[1].s).slice(0,n);const mx=Math.max(1,...r.map(x=>x[1].s));
  return`<div class="lb">${r.map(([id,p],i)=>`<div><b>${i+1}</b><span>${esc(p.n)}</span><i style="width:${Math.max(4,p.s/mx*100)}%"></i><em>${p.s*10} ft</em></div>`).join('')||'<p class="mu">No players yet.</p>'}</div>`}
@@ -799,7 +826,7 @@ function pView(ph){clearT();primary=null;const mine=ST&&ST.pl?ST.pl[me.id]:null;
  if(ph==='answer'){const p=pById(ST.q);const done=myAns[ST.pi];
   view.innerHTML=`<div class="pv"><div class="row" style="justify-content:space-between"><span class="qn">Prompt ${ST.pi+1} of ${ST.n}</span><span class="tnum" style="font-size:44px" id="tn"></span></div><div class="art" style="max-width:200px">${ART[p.id]}</div><h2 class="q" style="font-size:28px">${p.q}</h2><div class="tbar" id="tb"><i id="tf"></i></div><div class="hints" id="hn">${hintHTML(p.id,false)}</div>
   ${done?`<div class="panel"><div class="mu">Your answer</div><div class="ans" style="font-size:36px">${esc(done.v)}</div><p class="msg" id="ack">${(ST.pl[me.id]||[])[2]?'Locked in. Watch the screen.':'Sending…'}</p>${done.f?'<p class="mu">Not in the answer bank, so the Court will review it.</p>':''}</div>`:
-  `<form class="solo" id="af"><input class="inp" id="ai" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" aria-label="Your answer"><button class="btn" id="ab">Lock it in</button><div class="msg" id="am">Rarer is deeper. Answers not in the bank get reviewed by the Court.</div><div class="dym" id="dym" hidden><div>Did you mean <b id="dymT"></b>?</div><div class="dymb"><button class="btn" id="dymY" type="button">Yes, use that</button><button class="ghost" id="dymN" type="button">No, send mine</button></div></div><button class="ghost" id="any" type="button" hidden>Submit it anyway for 1 point</button></form>`}</div>`;
+  `<form class="solo" id="af"><input class="inp" id="ai" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" aria-label="Your answer"><button class="btn" id="ab">Lock it in</button><div class="msg" id="am">Rarer is deeper. Answers not in the bank get reviewed by the Court.</div><div class="dym" id="dym" hidden><div>Did you mean <b id="dymT"></b>?</div><div class="dymb"><button class="btn" id="dymY" type="button">Yes, use that</button><button class="ghost" id="dymN" type="button">No, send mine</button></div></div><button class="ghost" id="any" type="button" hidden>Submit it anyway for ${SIDE.effort.p} points</button></form>`}</div>`;
   let last=-1,hon=false;const tot=(ST.secs||45)*1000;const lp=()=>{const rem=Math.max(0,localEnd-Date.now());const s=Math.ceil(rem/1000);const tf=$('#tf');if(!tf)return;if(!hon&&rem<=tot/2){hon=true;const hn=$('#hn');if(hn)hn.innerHTML=hintHTML(p.id,true)}tf.style.transform=`scaleX(${Math.min(1,rem/tot)})`;$('#tb').classList.toggle('low',rem<10000);if(s!==last){last=s;$('#tn').textContent=s}if(rem>0)raf=requestAnimationFrame(lp)};lp();
   if(!done){const ai=$('#ai');ai.focus();let pending='';
    const send=(v,f)=>{myAns[ST.pi]={v,f};SFX.lock();pub('ans',{id:me.id,pi:ST.pi,v,f});pView('answer')};
