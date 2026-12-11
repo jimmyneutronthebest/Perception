@@ -236,6 +236,10 @@ const SIDE={partial:{n:'Partial credit',p:5,c:'#7fb1c9'},effort:{n:'Effort point
 
 /* ---------- prompts. "Display=alias=alias" separated by | ---------- */
 const P0=[
+{id:'mcd',short:'Warm-up: the photo',q:'NAME ANY PERSON IN THIS PICTURE',h:'Anyone you recognize.',flat:1,noai:1,
+fact:'Front and center: Mr. McDermott.',
+t:{n:'Mr. McDermott=mcdermott=mr mcdermott=mcd=mr mcd=mcdermot=mcdermit=mcdermitt=macdermott=mc dermott=mcdermont=mcdermitt=mcdee=mcdizzle=mcderm=mr m'},partial:[],wrong:[]},
+
 {id:'gris',short:'Griswold',q:'Name any detail from <i class="c">Griswold v. Connecticut</i> (1965).',h:'A person, a fact, the vote, a phrase from the opinions.',
 fact:'In 1965 the Court struck down Connecticut\'s 1879 ban on birth control 7–2, and Justice Douglas found a right to privacy in the "penumbras" of the Bill of Rights.',
 t:{h:'Decided in 1965=1965|Birth control=contraception=contraceptives=the pill=birth control pills=condoms=condom|Right to privacy=privacy|Married couples=marriage=married people=marital privacy=married',
@@ -380,7 +384,7 @@ n:'1970: Roe filed in Dallas federal court=1970'},
 partial:[['1967=1966=1964','Griswold was 1965.'],['1974','Roe was 1973.'],['1993=1991','Casey was 1992.'],['2023','Dobbs was 2022.']],
 wrong:[]}];
 
-const P=['roeWhy','roeRules','link','dobbsWhy','dobbsWhen','vote','after','roe','gris','casey','dobbs','ppl','con','cases','yrs'].map(id=>P0.find(p=>p.id===id));
+const P=['mcd','roeWhy','roeRules','link','dobbsWhy','dobbsWhen','vote','after','roe','gris','casey','dobbs','ppl','con','cases','yrs'].map(id=>P0.find(p=>p.id===id));
 /* ---------- matching ---------- */
 const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,fifteen:15,twenty:20,first:1,second:2,third:3,fourth:4,fifth:5,ninth:9,tenth:10,fourteenth:14};
 const STOP=new Set('the a an of to in on and v vs versus justice judge was is it that they by for with its s mr ms dr from this'.split(' '));
@@ -549,8 +553,8 @@ ART.vote=`<svg viewBox="0 0 240 160">${BG}${Array.from({length:9},(_,i)=>`<g tra
 ART.after=`<svg viewBox="0 0 240 160">${BG}${Array.from({length:50},(_,i)=>{const c=i%7===0?'#5ff2d0':i%5===0?'#ffd25e':i%3===0?'#ff6b57':'#14506e';return`<rect x="${20+(i%10)*20}" y="${30+Math.floor(i/10)*21}" width="16" height="17" rx="4" fill="${c}" stroke="#02060c" stroke-width="1.5"/>`}).join('')}<text x="120" y="150" text-anchor="middle" fill="#93a9b8" font-family="Archivo" font-weight="800" font-size="13">50 STATES · 50 SETS OF RULES</text></svg>`;
 ART.roeWhy=ART.roe;ART.roeRules=`<svg viewBox="0 0 240 160">${BG}${[['1st','No state rules','#5ff2d0'],['2nd','Limited rules','#ffd25e'],['3rd','Can ban','#ff6b57']].map(([a,b,c],i)=>`<g transform="translate(${16+i*72} 46)"><rect width="66" height="76" rx="10" fill="${c}" stroke="#02060c" stroke-width="3"/><text x="33" y="34" text-anchor="middle" fill="#02060c" style="font:900 22px Archivo">${a}</text><text x="33" y="58" text-anchor="middle" fill="#02060c" style="font:800 10px Archivo">${b}</text></g>`).join('')}<text x="120" y="34" text-anchor="middle" fill="#f6ead0" style="font:900 15px Archivo">TRIMESTERS</text></svg>`;
 ART.link=`<svg viewBox="0 0 240 160">${BG}<path d="M40 86 C80 40 100 40 120 86 S170 130 200 86" fill="none" stroke="#f6ead0" stroke-width="4" stroke-dasharray="8 6"/>${[[40,'1965','#ff6b57'],[120,'1973','#5ff2d0'],[200,'2022','#9b8cff']].map(([x,y,c])=>`<circle cx="${x}" cy="86" r="22" fill="${c}" stroke="#02060c" stroke-width="3"/><text x="${x}" y="91" text-anchor="middle" fill="#02060c" style="font:900 13px Archivo">${y}</text>`).join('')}<text x="120" y="140" text-anchor="middle" fill="#93a9b8" style="font:800 13px Archivo">ONE IDEA, THREE CASES</text></svg>`;
-ART.dobbsWhy=ART.dobbs;ART.dobbsWhen=ART.after;
-const HINTS={roeWhy:['the clause','what the dissent said','why Jane Roe sued'],roeRules:['first, second, third','the exception','viability'],link:['what Griswold protected','what Roe extended','what Thomas said'],dobbsWhy:['what the Constitution says','history and tradition','who decides now'],dobbsWhen:['total bans','6 weeks to viability','what voters did in 10 states'],vote:['who wrote the majority','the newest justice then','the three Trump appointees'],after:['how many states have total bans','what voters did in 10 states','about 24 weeks'],gris:['the doctor at the clinic','the fine','what Justice Stewart called the law','the 1961 case that got tossed'],
+ART.mcd='<img src="mcd.jpg" alt="Graduation photo" style="width:100%;display:block;border-radius:14px">';ART.dobbsWhy=ART.dobbs;ART.dobbsWhen=ART.after;
+const HINTS={mcd:['your teacher','who grades this','AP Gov'],roeWhy:['the clause','what the dissent said','why Jane Roe sued'],roeRules:['first, second, third','the exception','viability'],link:['what Griswold protected','what Roe extended','what Thomas said'],dobbsWhy:['what the Constitution says','history and tradition','who decides now'],dobbsWhen:['total bans','6 weeks to viability','what voters did in 10 states'],vote:['who wrote the majority','the newest justice then','the three Trump appointees'],after:['how many states have total bans','what voters did in 10 states','about 24 weeks'],gris:['the doctor at the clinic','the fine','what Justice Stewart called the law','the 1961 case that got tossed'],
 roe:['the two lawyers','the Dallas DA','why it wasn\'t moot','the companion case'],
 casey:['teens and a judge','the one thing struck down','the three authors','what counts as an emergency'],
 dobbs:['the leak','who argued in court','how the dissent ended','the clinic\'s nickname'],
@@ -586,7 +590,7 @@ function hostHome(){const sv=LS.get('dk.host');
  <div class="cfg"><div class="panel"><label class="l">Prompts, in order</label><div id="plist"></div></div>
  <div class="panel"><label class="l">Answer time</label><div class="seg" id="secs">${[25,45,60].map(s=>`<button aria-pressed="${s===45}" data-s="${s}">${s}s</button>`).join('')}</div>
  <label class="chk"><input type="checkbox" id="trk" checked><span><b>Finish the Track</b> after the last prompt</span></label><p class="mu"><kbd>Space</kbd> runs every next step.</p></div></div>`;
- let sel=['roeWhy','link','dobbsWhy','dobbsWhen'],secs=45;
+ let sel=['mcd','roeWhy','link','dobbsWhy','dobbsWhen'],secs=45;
  $('#plist').innerHTML=P.map(p=>`<label class="chk"><input type="checkbox" data-p="${p.id}" ${sel.includes(p.id)?'checked':''}><span><b>${esc(p.short)}</b> <span class="mu">${p.q.replace(/<[^>]+>/g,'')}</span></span></label>`).join('');
  $('#plist').querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{sel=P.map(p=>p.id).filter(id=>id===c.dataset.p?c.checked:sel.includes(id));if(!sel.length){sel=[c.dataset.p];c.checked=true}});
  $('#secs').querySelectorAll('button').forEach(b=>b.onclick=()=>{secs=+b.dataset.s;$('#secs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.tap()});
@@ -618,7 +622,7 @@ HS.answer=()=>{const p=pById(H.sel[H.pi]);let fin=false,last=-1;
  view.innerHTML=`<div class="qhead"><div class="row" style="justify-content:space-between"><span class="qn">Prompt ${H.pi+1} of ${H.sel.length} · answer on your phone</span><span class="tnum" id="tn"></span></div><div class="qart"><div><h2 class="q">${p.q}</h2><div class="qh">${esc(p.h)}</div></div><div class="art">${ART[p.id]}</div></div></div><div class="tbar" id="tb"><i id="tf"></i></div><div class="hints" id="hn">${hintHTML(p.id,false)}</div>
  <div class="row" style="gap:24px"><div class="tnum"><span id="cnt">${Object.keys(H.ans).length}</span><span class="mu" style="font-size:.4em"> / ${Object.keys(H.pl).length} locked in</span></div><button class="btn co" id="pd">Pens down</button><button class="ghost" id="ad">+15s</button></div>
  <p class="mu">Late? Scan the code: ${esc(joinURL())}</p>`;
- const end=async()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);SFX.buzz();primary=null;H.ph='judging';beat();const unk=[...new Set(Object.values(H.ans).map(a=>a.v).filter(v=>match(p,v).kind==='effort'))];H.ai={};if(unk.length){view.innerHTML=`<div class="ready"><div class="judge"><i></i><i></i><i></i></div><h2 class="q">The AI judge is ruling on ${unk.length} answer${unk.length>1?'s':''}…</h2><p class="mu">Answers that aren't in the answer bank get checked against the cases.</p></div>`;H.ai=await aiJudge(p,unk)}scoreRoom();later(()=>hostGo('reveal'),400)};
+ const end=async()=>{if(fin)return;fin=true;cancelAnimationFrame(raf);SFX.buzz();primary=null;H.ph='judging';beat();const unk=p.noai?[]:[...new Set(Object.values(H.ans).map(a=>a.v).filter(v=>match(p,v).kind==='effort'))];H.ai={};if(unk.length){view.innerHTML=`<div class="ready"><div class="judge"><i></i><i></i><i></i></div><h2 class="q">The AI judge is ruling on ${unk.length} answer${unk.length>1?'s':''}…</h2><p class="mu">Answers that aren't in the answer bank get checked against the cases.</p></div>`;H.ai=await aiJudge(p,unk)}scoreRoom();later(()=>hostGo('reveal'),400)};
  let hon=false;const lp=()=>{const rem=Math.max(0,H.end-Date.now());const s=Math.ceil(rem/1000);if(!hon&&rem<=H.secs*500){hon=true;$('#hn').innerHTML=hintHTML(p.id,true);SFX.whoosh()}$('#tf').style.transform=`scaleX(${rem/(H.secs*1000)})`;$('#tb').classList.toggle('low',rem<10000);if(s!==last){last=s;$('#tn').textContent=s;if(s<=10&&s>0)SFX.tick(s<=3)}if(rem<=0){end();return}raf=requestAnimationFrame(lp)};lp();
  $('#pd').onclick=end;$('#ad').onclick=()=>{H.end+=15000;saveH();beat();SFX.tap()};primary=end};
 
@@ -637,7 +641,7 @@ async function aiJudge(p,list){const q=p.q.replace(/<[^>]+>/g,'');
 function scoreRoom(){const p=pById(H.sel[H.pi]);const R={};Object.values(H.pl).forEach(v=>v.p=v.s);
  Object.entries(H.ans).forEach(([id,a])=>{const m=match(p,a.v);let r={kind:m.kind,tier:m.tier??-1,name:m.e?m.e.name:'',eid:m.e?m.e.id:'',why:m.why||'',raw:a.v};const J=m.kind==='effort'&&H.ai?H.ai[norm(a.v)]:null;if(J){if(J.v==='correct'){r={kind:'tier',tier:J.o,name:a.v,eid:'ai:'+norm(a.v),why:'Judged by AI: '+J.n,raw:a.v,ai:1}}else if(J.v==='partial'){r={kind:'partial',tier:-1,name:a.v,eid:'',why:'Judged by AI: '+J.n,raw:a.v,ai:1}}else if(J.v==='down'){r.why='The AI judge was unreachable, so this got the effort point.'}else{r.why='Judged by AI: '+(J.n||'not accurate for this prompt.')}}if(m.kind==='spam'||m.kind==='blank')r.kind='spam';R[id]=r});
  const g={};Object.entries(R).forEach(([id,r])=>{if(r.kind==='tier')(g[r.eid]=g[r.eid]||[]).push(id)});
- Object.values(g).forEach(ids=>ids.forEach(id=>{const r=R[id];r.c=ids.length;r.tier=Math.max(0,r.tier-(ids.length-1))}));
+ Object.values(g).forEach(ids=>ids.forEach(id=>{const r=R[id];r.c=ids.length;r.tier=p.flat?r.tier:Math.max(0,r.tier-(ids.length-1))}));
  Object.entries(R).forEach(([id,r])=>{r.pts=r.kind==='tier'?TIERS[r.tier].p:SIDE[r.kind].p;H.pl[id].s+=r.pts});
  const groups={};Object.entries(R).forEach(([id,r])=>{const k=r.kind==='tier'?r.eid:r.kind+':'+norm(r.raw);(groups[k]=groups[k]||{r,ids:[]}).ids.push(id)});
  H.groups=Object.values(groups).map(x=>({label:x.r.kind==='tier'||x.r.kind==='partial'?x.r.name:x.r.raw,kind:x.r.kind,tier:x.r.tier,pts:x.r.pts,why:x.r.why,ids:x.ids})).sort((a,b)=>a.pts-b.pts||b.ids.length-a.ids.length);
